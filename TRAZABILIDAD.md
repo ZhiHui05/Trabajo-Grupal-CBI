@@ -70,24 +70,24 @@ Estado de cada técnica candidata:
 
 | Requisito | Sección | Evidencia | Responsable | Estado |
 |---|---|---|---|---|
-| Incidente industrial documentado, relacionado con el protocolo, una técnica MITRE o una amenaza semejante | 8.1–8.3 | | | Pendiente |
-| Qué ocurrió | 8.2–8.3 | | | Pendiente |
-| Consecuencias | 8.4 | | | Pendiente |
-| Similitudes con el escenario estudiado | 8.5 | | | Pendiente |
-| **Máximo una página** | — | | | Pendiente |
-| Fuentes consultadas | 8.7 | | | Pendiente |
+| Incidente industrial documentado, relacionado con el protocolo, una técnica MITRE o una amenaza semejante | 8.1–8.3 | FrostyGoop (Lviv, 2024): Modbus/TCP y T0836 | Kai Aoiz Canillas | Revisión |
+| Qué ocurrió | 8.2–8.3 | `08_incidente_real.md §8.2–8.3` | Kai Aoiz Canillas | Revisión |
+| Consecuencias | 8.4 | `08_incidente_real.md §8.4` | Kai Aoiz Canillas | Revisión |
+| Similitudes con el escenario estudiado | 8.5 | Tabla comparativa §8.5 | Kai Aoiz Canillas | Revisión |
+| **Máximo una página** | — | Comprobar en el PDF final | Kai Aoiz Canillas | En curso |
+| Fuentes consultadas | 8.7 | Dragos, MITRE S1165/C0041, Unit 42, SANS | Kai Aoiz Canillas | Revisión |
 
 ## Otros puntos del enunciado
 
 | Requisito | Sección | Evidencia | Responsable | Estado |
 |---|---|---|---|---|
-| Medidas de detección y protección para un despliegue real (introducción del enunciado; sin peso propio) | 7 | | | Pendiente |
+| Medidas de detección y protección para un despliegue real (introducción del enunciado; sin peso propio) | 7 | `07_deteccion_proteccion.md`; detección validada con `laboratorio/detect_modbus.py` y `evidencias/logs/deteccion_20261201.txt` | Kai Aoiz Canillas | Revisión |
 
 ## 6. Entregables
 
 | Entregable | Ubicación | Responsable | Estado |
 |---|---|---|---|
-| Memoria técnica en PDF | `informe/build/` | | Pendiente |
+| Memoria técnica en PDF | `informe/build/` | Kai Aoiz Canillas | En curso |
 | Archivos PCAP/PCAPNG | `evidencias/pcaps/` | | Pendiente |
 | `compose.yml` o instrucciones equivalentes | `laboratorio/` | | Pendiente |
 | Scripts o configuraciones desarrollados o modificados | `laboratorio/` | | Pendiente |

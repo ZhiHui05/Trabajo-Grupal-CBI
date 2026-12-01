@@ -28,4 +28,5 @@ Get-FileHash evidencias\pcaps\*.pcapng -Algorithm SHA256
 | `logs/recon_tabla_20261127.md` | Tabla Markdown generada por el script | `02_reconocimiento_20261127.pcapng` | 5.4 |
 | `logs/hmi_ataque_20261127.txt` | Consigna 95 %, bomba ON y `NivelAlto=SI` | `03_escritura_setpoint_20261127.pcapng`, frames 284–959 | 5.5 |
 | `logs/plc_ataque_20261127.txt` | Nivel hasta 110 %, `NivelAlto=SI` | `03_escritura_setpoint_20261127.pcapng` | 5.5 |
-| | | | |
+| `logs/deteccion_20261201.txt` | Salida de `laboratorio/detect_modbus.py` sobre los tres PCAP: 0 alertas en la línea base, 8 en el reconocimiento, 5 en el ataque | `02_reconocimiento`, frames 300–315 y 398; `03_escritura_setpoint`, frames 284, 288 y 765 | 7.4 |
+| `logs/deteccion_alertas_20261201.csv` | Las mismas alertas en CSV (captura, frame, hora, origen, destino, regla, técnica) | Ídem | 7.4 |

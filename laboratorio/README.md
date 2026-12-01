@@ -32,6 +32,7 @@ El laboratorio se puede levantar de dos formas:
 | `Dockerfile` | Modo único: imagen común con Python, PyModbus, tcpdump y utilidades de red. |
 | `plc_server.py`, `hmi_client.py`, `attack_write.py`, `capture.sh` | Modo único: versiones de los scripts que monta el `compose.yml` raíz. |
 | `scan_recon.py` | Reconocimiento Modbus/TCP (T0861): sondea Unit IDs, lee el mapa de registros y genera CSV/Markdown. |
+| `detect_modbus.py` | Detector *offline* de anomalías Modbus sobre PCAP (reglas D1–D5 del capítulo 7): `python detect_modbus.py ../evidencias/pcaps/*.pcapng`. Solo biblioteca estándar; se ejecuta en el equipo anfitrión. |
 
 ## Requisitos
 

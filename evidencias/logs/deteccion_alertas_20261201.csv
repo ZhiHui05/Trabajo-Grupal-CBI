@@ -1,0 +1,14 @@
+﻿captura;frame;hora_utc;origen;destino;regla;tecnica;detalle
+02_reconocimiento_20261127.pcapng;300;16:13:41.912;172.28.0.66;172.28.0.10;D3;T0861/T0842;Primer tráfico Modbus de un cliente no inventariado (Read Holding Registers, unit 0)
+02_reconocimiento_20261127.pcapng;302;16:13:41.912;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 0 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;307;16:13:41.913;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 2 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;309;16:13:41.913;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 3 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;311;16:13:41.914;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 4 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;313;16:13:41.915;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 5 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;315;16:13:41.916;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x0B a FC3 unit 247 (petición a la dirección 0)
+02_reconocimiento_20261127.pcapng;398;16:13:44.499;172.28.0.10;172.28.0.66;D4;T0861;Excepción 0x02 a FC3 unit 1 (petición a la dirección 32)
+03_escritura_setpoint_20261127.pcapng;284;16:17:16.664;172.28.0.66;172.28.0.10;D3;T0861/T0842;Primer tráfico Modbus de un cliente no inventariado (Write Single Register, unit 1)
+03_escritura_setpoint_20261127.pcapng;284;16:17:16.664;172.28.0.66;172.28.0.10;D1;T0836/T0855;Write Single Register a la dirección 2 desde host no autorizado
+03_escritura_setpoint_20261127.pcapng;284;16:17:16.664;172.28.0.66;172.28.0.10;D2;T0836;Consigna HR2 = 95 % fuera de 40–80 %
+03_escritura_setpoint_20261127.pcapng;288;16:17:16.665;172.28.0.66;172.28.0.10;D1;T0836/T0855;Write Single Coil a la dirección 0 desde host no autorizado
+03_escritura_setpoint_20261127.pcapng;765;16:18:03.419;172.28.0.10;172.28.0.11;D5;T0831;LS-101 = 1 (nivel alto) con P-101 en marcha

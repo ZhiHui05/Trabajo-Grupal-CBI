@@ -1,0 +1,24 @@
+
+== 01_baseline_20261127.pcapng: 0 alertas
+  Resumen: sin alertas
+
+== 02_reconocimiento_20261127.pcapng: 8 alertas
+  #300   16:13:41.912  D3 [T0861/T0842]  172.28.0.66 -> 172.28.0.10  Primer tráfico Modbus de un cliente no inventariado (Read Holding Registers, unit 0)
+  #302   16:13:41.912  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 0 (petición a la dirección 0)
+  #307   16:13:41.913  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 2 (petición a la dirección 0)
+  #309   16:13:41.913  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 3 (petición a la dirección 0)
+  #311   16:13:41.914  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 4 (petición a la dirección 0)
+  #313   16:13:41.915  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 5 (petición a la dirección 0)
+  #315   16:13:41.916  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x0B a FC3 unit 247 (petición a la dirección 0)
+  #398   16:13:44.499  D4 [T0861]  172.28.0.10 -> 172.28.0.66  Excepción 0x02 a FC3 unit 1 (petición a la dirección 32)
+  Resumen: D3=1, D4=7
+
+== 03_escritura_setpoint_20261127.pcapng: 5 alertas
+  #284   16:17:16.664  D3 [T0861/T0842]  172.28.0.66 -> 172.28.0.10  Primer tráfico Modbus de un cliente no inventariado (Write Single Register, unit 1)
+  #284   16:17:16.664  D1 [T0836/T0855]  172.28.0.66 -> 172.28.0.10  Write Single Register a la dirección 2 desde host no autorizado
+  #284   16:17:16.664  D2 [T0836]  172.28.0.66 -> 172.28.0.10  Consigna HR2 = 95 % fuera de 40–80 %
+  #288   16:17:16.665  D1 [T0836/T0855]  172.28.0.66 -> 172.28.0.10  Write Single Coil a la dirección 0 desde host no autorizado
+  #765   16:18:03.419  D5 [T0831]  172.28.0.10 -> 172.28.0.11  LS-101 = 1 (nivel alto) con P-101 en marcha
+  Resumen: D1=2, D2=1, D3=1, D5=1
+
+Alertas guardadas en evidencias/logs/deteccion_alertas_20261201.csv

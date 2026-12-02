@@ -17,6 +17,16 @@ La amenaza prioritaria es **T0836 — Modify Parameter**: la escritura no autori
 5. **Efecto.** La bomba se mantiene en marcha y el nivel sube ~0,75 %/s; en torno a minuto y medio alcanza el 90 % y `LS-101` pasa a 1. Si el HMI está operando con la consigna manipulada, persigue el 95 % y no detiene la bomba a tiempo.
 6. **Consecuencia.** El nivel supera el 100 % (desbordamiento en el modelo). En una planta real sería vertido, daño a la bomba por funcionamiento fuera de punto, o parada de emergencia.
 
+**Evidencia en el laboratorio.** Los pasos 2, 4 y 5 están registrados en las capturas del equipo (detalle en `evidencias/MANIFEST.md` y en el capítulo 5):
+
+| Paso | Evidencia | Frames |
+|---|---|---|
+| 2. Reconocimiento | `02_reconocimiento_20261127.pcapng` | 300–369 (lecturas FC3 desde 172.28.0.66) |
+| 4. Acción | `03_escritura_setpoint_20261127.pcapng` | 284/286 (FC6 HR 2 = 95), 288/289 (FC5 CO 0 = 1) |
+| 5. Efecto | `03_escritura_setpoint_20261127.pcapng` | 291 (el HMI ya lee SP = 95), 954 (nivel 105,0 %), 959 (`LS-101` = 1) |
+
+Los registros del PLC y del HMI durante el ataque están en `evidencias/logs/plc_ataque_20261127.txt` y `hmi_ataque_20261127.txt`.
+
 **Figura 5.** Escenario de ataque. [Fuente: elaboración propia.]
 
 ## 6.3. Condiciones necesarias

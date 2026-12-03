@@ -88,13 +88,13 @@ Salida de ejemplo de `scan_recon.py` (ejecución del 27/11/2026). Los valores de
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en `laboratorio/README.md`.
 
-La Figura 5 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver el barrido de Unit IDs (2–7 y 247 en los *frames* 304–316) seguido de peticiones FC3 unitarias con `Reference Number` consecutivos sobre el Unit ID 1, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 5 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2–7 y 247) y las lecturas FC3 unitarias se detallan en la salida de `scan_recon.py` y en los *frames* 304–369; la captura selecciona el *frame* 319, una lectura FC3 del Unit ID 1 con `Reference Number: 1`, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
-![Figura 5 — Sondeo de Unit IDs y lectura secuencial de direcciones desde 172.28.0.66 (Wireshark, pcap 02, frame 319)](figuras/ws_t0861_scan.png)
+![Figura 5 — Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)](figuras/ws_t0861_scan.png)
 
-La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el *frame* 398 devuelve la excepción `0x02` *Illegal Data Address* a la lectura de `HR 32`, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
+La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el *frame* 398 devuelve la excepción `0x02` *Illegal Data Address* como respuesta a la lectura de `HR 32` solicitada en el *frame* 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
 
-![Figura 6 — Excepción Illegal Data Address (0x02) al consultar HR 32 (Wireshark, pcap 02, frame 398)](figuras/ws_t0861_exception.png)
+![Figura 6 — Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)](figuras/ws_t0861_exception.png)
 
 ## 5.5. Ficha T0836 — Modify Parameter
 
@@ -118,6 +118,10 @@ La Figura 7 muestra la escritura que materializa T0836: en el *frame* 284 el ata
 La Figura 8 completa la acción con el comando de marcha de la bomba: un `Write Single Coil` (FC5) sobre `Reference Number: 0` con `Data: ff00`, el valor que codifica `ON`/1 para la bobina `P-101`.
 
 ![Figura 8 — Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)](figuras/ws_t0855_fc5.png)
+
+La Figura 9 documenta el efecto inmediato de la escritura: en el *frame* 954 la respuesta FC3 del PLC ya devuelve `HR 0 = 1050`, un nivel del 105,0 % que supera tanto la consigna del 95 % recién escrita como el 100 % del depósito, junto con `HR 2 = 95` y `HR 3 = 1450`. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
+
+![Figura 9 — Nivel al 105,0 % (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)](figuras/ws_t0831_level.png)
 
 ## 5.6. Ficha T0830 — Adversary-in-the-Middle
 
@@ -146,13 +150,9 @@ La Figura 8 completa la acción con el comando de marcha de la bomba: un `Write 
 | Ocultación | T0832 | Oculta el cambio al operador | No reproducido; exigiría MITM y reescritura de respuestas FC3 |
 | Impacto | — | Desbordamiento, parada o vertido (consecuencia potencial) | Logs del PLC/HMI y estado del proceso |
 
-![Figura 9 — Cadena de ataque (fuente: elaboración propia)](figuras/fig_4_cadena_ataque.png)
+![Figura 10 — Cadena de ataque (fuente: elaboración propia)](figuras/fig_4_cadena_ataque.png)
 
-La Figura 9 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
-
-La Figura 10 documenta el eslabón final de esa cadena: en el *frame* 954 la respuesta FC3 del PLC ya devuelve `HR 0 = 1050`, un nivel del 105,0 % que supera tanto la consigna del 95 % recién escrita como el 100 % del depósito, junto con `HR 2 = 95` y `HR 3 = 1450`. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
-
-![Figura 10 — Nivel al 105,0 % (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)](figuras/ws_t0831_level.png)
+La Figura 10 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
 
 **Matiz terminológico.** Las fases de la tabla son una simplificación didáctica, no las tácticas oficiales de ATT&CK. T0861 pertenece a *Collection* y T0842 a *Discovery*, aunque aquí se presenten como “reconocimiento” y “recolección” en sentido amplio. En las fichas se usa siempre la táctica oficial.
 

@@ -8,7 +8,7 @@
 
 | Entregable | Dónde está en el repo |
 |---|---|
-| 1. Memoria técnica en PDF | `informe/secciones/` → se genera con `informe/build.ps1` o `informe/build.sh` |
+| 1. Memoria técnica en PDF | Fuente LaTeX en `informe/latex/` → `informe/build/Memoria_Grupo_CBI.pdf` con `informe/build.ps1` o `informe/build.sh` |
 | 2a. Archivos PCAP/PCAPNG originales | `evidencias/pcaps/` + `evidencias/MANIFEST.md` |
 | 2b. `compose.yml` para reproducir el entorno | `laboratorio/compose.yml` |
 | 2c. Scripts y configuraciones | `laboratorio/*.py`, `laboratorio/capture.sh` |
@@ -25,9 +25,10 @@
 │   ├── capturas_pantalla/
 │   └── logs/
 ├── informe/
-│   ├── secciones/          # un archivo por capítulo de la memoria
+│   ├── latex/              # fuente canónica: main.tex + capítulos .tex
+│   ├── secciones/          # legado: Markdown de los capítulos
 │   ├── figuras/
-│   └── build.ps1 / build.sh  # genera la memoria con pandoc
+│   └── build.ps1 / build.sh  # compila con XeLaTeX → build/Memoria_Grupo_CBI.pdf
 └── guia/                   # material de apoyo (no se entrega)
     ├── README.md           # índice: qué capítulos lee cada bloque
     ├── 01_enunciado.md … 17_anexos.md   # un archivo por capítulo
@@ -36,17 +37,17 @@
 
 ## Reparto por bloque
 
-Rellenad los nombres. Cada responsable lee su parte de la guía, escribe en su archivo de `informe/secciones/` y abre su propia rama. Todo el grupo lee antes `guia/01`, `02`, `03` y `13`.
+Rellenad los nombres. Cada responsable lee su parte de la guía, escribe en su archivo de `informe/latex/` y abre su propia rama. Los `.md` de `informe/secciones/` quedan como legado. Todo el grupo lee antes `guia/01`, `02`, `03` y `13`.
 
-| Bloque | Peso | Leer en `guia/` | Escribir en `informe/secciones/` | Responsable | Revisor |
+| Bloque | Peso | Leer en `guia/` | Escribir en `informe/latex/` | Responsable | Revisor |
 |---|---:|---|---|---|---|
-| 4.1 Descripción del escenario | 15 % | `04_escenario.md` | `02_escenario.md` | [ ] | [ ] |
-| 4.2a Laboratorio y capturas | 25 % (con 4.2b) | `05_laboratorio.md`, `06_experimentos.md` | `03_despliegue.md` + `evidencias/` | [ ] | [ ] |
-| 4.2b Análisis del tráfico | — | `07_trafico.md` | `04_trafico.md` | [ ] | [ ] |
-| 4.3 MITRE ATT&CK for ICS | 35 % | `08_mitre.md` | `05_mitre.md` | [ ] | [ ] |
-| 4.4 Impacto sobre el proceso | 25 % | `09_impacto.md` | `06_impacto.md` | [ ] | [ ] |
-| 5. Incidente real (voluntaria, máx. 1 página) | 15 % | `11_incidente_real.md` | `08_incidente_real.md` | [ ] | [ ] |
-| Detección/protección, introducción, conclusiones y montaje final | — | `10_deteccion_proteccion.md`, `12_redaccion_informe.md` | `01_`, `07_`, `09_`, `00_` | [ ] | [ ] |
+| 4.1 Descripción del escenario | 15 % | `04_escenario.md` | `02_escenario.tex` | [ ] | [ ] |
+| 4.2a Laboratorio y capturas | 25 % (con 4.2b) | `05_laboratorio.md`, `06_experimentos.md` | `03_despliegue.tex` + `evidencias/` | [ ] | [ ] |
+| 4.2b Análisis del tráfico | — | `07_trafico.md` | `04_trafico.tex` | [ ] | [ ] |
+| 4.3 MITRE ATT&CK for ICS | 35 % | `08_mitre.md` | `05_mitre.tex` | [ ] | [ ] |
+| 4.4 Impacto sobre el proceso | 25 % | `09_impacto.md` | `06_impacto.tex` | [ ] | [ ] |
+| 5. Incidente real (voluntaria, máx. 1 página) | 15 % | `11_incidente_real.md` | `08_incidente_real.tex` | [ ] | [ ] |
+| Detección/protección, introducción, conclusiones y montaje final | — | `10_deteccion_proteccion.md`, `12_redaccion_informe.md` | `01_`, `07_`, `09_`, `00_` (.tex) | [ ] | [ ] |
 
 ## Cómo reproducir el laboratorio
 
@@ -66,13 +67,17 @@ Los comandos de captura y de ataque están en [`laboratorio/README.md`](laborato
 
 ## Cómo generar la memoria
 
-Requiere [pandoc](https://pandoc.org/installing.html). Para PDF hace falta además un motor LaTeX (MiKTeX o TeX Live); sin él, el script genera un `.docx` que se puede exportar a PDF desde Word.
+La fuente canónica es `informe/latex/` (LaTeX). Requiere **XeLaTeX** (TinyTeX o TeX Live) y la fuente **Consolas**; ya no se usa pandoc para el PDF final. Los `.md` de `informe/secciones/` se conservan como legado.
 
 ```powershell
 .\informe\build.ps1
 ```
 
-El resultado queda en `informe/build/`.
+```bash
+sh informe/build.sh
+```
+
+El resultado queda en `informe/build/Memoria_Grupo_CBI.pdf`. El script da dos pasadas de XeLaTeX como mínimo (tres si el log pide repetir) y falla con un mensaje claro si no encuentra el motor.
 
 ## Forma de trabajar con Git
 

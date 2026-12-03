@@ -1,0 +1,212 @@
+\section{6. Análisis del impacto sobre el proceso (4.4 --- 25 \%)}\label{anuxe1lisis-del-impacto-sobre-el-proceso-4.4-25}
+
+\subsection{6.1. Amenaza seleccionada y justificación}\label{amenaza-seleccionada-y-justificaciuxf3n}
+
+La amenaza prioritaria es \textbf{T0836 --- Modify Parameter}: la escritura no autorizada de la consigna de nivel (HR 2) y, como mando de apoyo, el arranque forzado de la bomba (CO 0, FC5 / T0855). Se elige frente a las demás técnicas del capítulo 5 por tres razones:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Es la única demostrada con efecto físico.} T0842 (sniffing) y T0861 (identificación de puntos) afectan a la confidencialidad y preparan el ataque, pero no cambian el proceso. T0830 (MITM) no se reprodujo. T0836 sí modifica el estado del depósito de forma observable.
+\item
+  \textbf{Cierra la cadena de ataque.} El reconocimiento y la escucha solo tienen valor si permiten actuar; la manipulación del parámetro es la acción que convierte el acceso en daño.
+\item
+  \textbf{Su impacto alcanza la seguridad del proceso}, no solo la información: puede provocar el desbordamiento del depósito, con consecuencias para equipos, personas y medio ambiente.
+\end{enumerate}
+
+\subsection{6.2. Narrativa del ataque}\label{narrativa-del-ataque}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Acceso inicial.} El atacante (172.28.0.66) obtiene conectividad a la red \texttt{ics\_net} y alcanza el puerto 502 del PLC. No necesita credenciales: Modbus/TCP no las exige.
+\item
+  \textbf{Reconocimiento.} Con \texttt{scan\_recon.py} sondea el Unit ID 1 y recorre el mapa de registros (T0861), identificando que HR 2 es la consigna y CO 0 la marcha de la bomba.
+\item
+  \textbf{Recolección.} Captura el diálogo HMI--PLC en claro (T0842) y confirma el valor normal de la consigna (60 \%) y el patrón de control.
+\item
+  \textbf{Acción.} Escribe \texttt{HR\ 2\ =\ 95} con FC6 y fuerza \texttt{CO\ 0\ =\ 1} con FC5 (\texttt{attack\_write.py\ -\/-setpoint\ 95\ -\/-pump\ on}). El PLC acepta ambas porque no distingue al atacante del HMI.
+\item
+  \textbf{Efecto.} La bomba se mantiene en marcha y el nivel sube \textasciitilde0,75 \%/s; en torno a minuto y medio alcanza el 90 \% y \texttt{LS-101} pasa a 1. Si el HMI está operando con la consigna manipulada, persigue el 95 \% y no detiene la bomba a tiempo.
+\item
+  \textbf{Consecuencia.} El nivel supera el 100 \% (desbordamiento en el modelo). En una planta real sería vertido, daño a la bomba por funcionamiento fuera de punto, o parada de emergencia.
+\end{enumerate}
+
+\textbf{Evidencia en el laboratorio.} Los pasos 2, 4 y 5 están registrados en las capturas del equipo (detalle en \texttt{evidencias/MANIFEST.md} y en el capítulo 5):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Evidencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Frames
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2. Reconocimiento & \texttt{02\_reconocimiento\_20261127.pcapng} & 300--369 (lecturas FC3 desde 172.28.0.66) \\
+4. Acción & \texttt{03\_escritura\_setpoint\_20261127.pcapng} & 284/286 (FC6 HR 2 = 95), 288/289 (FC5 CO 0 = 1) \\
+5. Efecto & \texttt{03\_escritura\_setpoint\_20261127.pcapng} & 291 (el HMI ya lee SP = 95), 954 (nivel 105,0 \%), 959 (\texttt{LS-101} = 1) \\
+\end{longtable}
+}
+
+Los registros del PLC y del HMI durante el ataque están en \texttt{\seqsplit{evidencias/logs/plc\_ataque\_20261127.txt}} y \texttt{\seqsplit{hmi\_ataque\_20261127.txt}}.
+
+\textbf{Figura 11.} Escenario de ataque. {[}Fuente: elaboración propia.{]}
+
+\subsection{6.3. Condiciones necesarias}\label{condiciones-necesarias}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Condición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+¿Se da en el laboratorio?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+¿Se daría en una planta real?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Conectividad al puerto 502 & Sí: el atacante está en \texttt{ics\_net} y alcanza 172.28.0.10:502 & Solo si la red OT no está segmentada o hay un acceso remoto mal protegido \\
+Conocimiento del mapa de registros & Sí: obtenido con \texttt{scan\_recon.py} (T0861) & Sí: por reconocimiento, documentación del fabricante o ingeniería inversa \\
+Ausencia de autenticación/autorización & Sí: Modbus/TCP no las implementa & Frecuente en instalaciones heredadas sin Modbus Security ni cortafuegos de aplicación \\
+Ausencia de SIS o enclavamiento independiente & Sí: el laboratorio no tiene SIS & Variable: una planta bien diseñada tendría un SIS que acotaría el impacto \\
+\end{longtable}
+}
+
+El ataque es viable cuando se cumplen a la vez conectividad y ausencia de control de acceso; las medidas del capítulo 7 atacan precisamente esas dos condiciones.
+
+\subsection{6.4. Consecuencias}\label{consecuencias}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Dimensión
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Efecto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Ejemplo
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Seguridad de las personas & Riesgo por rebose de líquido, salpicadura o reacción & Vertido de producto caliente o corrosivo cerca de operarios \\
+Medio ambiente & Derrame fuera de contención & Vertido a la red de drenaje o al terreno \\
+Disponibilidad & Parada de proceso y limpieza & Horas de producción perdidas tras el desbordamiento \\
+Integridad & El valor del proceso deja de corresponder a la operación legítima & Consigna de 95 \% que ningún operador fijó \\
+Calidad & Producto fuera de especificación & Lote perdido por dilución o contaminación \\
+Equipos & Bomba trabajando fuera de punto; posible cavitación o sobrepresión & Desgaste o avería de \texttt{P-101} \\
+Económico & Coste de limpieza, reparación, producto y parada & Mantenimiento correctivo no planificado \\
+Cumplimiento/reputación & Incidente notificable; incumplimiento ambiental & Sanción o pérdida de confianza del cliente \\
+\end{longtable}
+}
+
+\subsection{6.5. Matriz de riesgo}\label{matriz-de-riesgo}
+
+Escala cualitativa 1--5; R = P × I.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1900}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Escenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Activo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Amenaza
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+P
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Prioridad
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & Escritura no autorizada de consigna/bomba → desbordamiento & Depósito y bomba \texttt{P-101} & T0836 / T0855 & 4 & 5 & 20 & Alta \\
+S2 & Interceptación y manipulación de la vista del operador & Comunicación HMI--PLC & T0830 / T0832 & 2 & 4 & 8 & Media \\
+S3 & Escucha del tráfico y mapeo de variables & Confidencialidad del proceso & T0842 / T0861 & 5 & 2 & 10 & Media \\
+\end{longtable}
+}
+
+\textbf{Figura 12.} Matriz de riesgo. {[}Fuente: elaboración propia.{]}
+
+\subsection{6.6. Priorización}\label{priorizaciuxf3n}
+
+\textbf{S1 es la prioridad.} Aunque S3 (sniffing + mapeo) es el más probable ---prácticamente seguro en una red sin cifrado---, su impacto es bajo porque solo afecta a la confidencialidad y no altera el proceso. S2 (MITM) tiene impacto alto pero probabilidad menor: exige posicionarse entre HMI y PLC, algo que en este entorno no se logró reproducir. S1 combina \textbf{probabilidad alta} (la escritura se demostró y solo requiere acceso al puerto 502, sin credenciales) con \textbf{impacto máximo} (desbordamiento, con consecuencias físicas, ambientales y de seguridad). Es, además, el escenario que materializa el daño que los otros dos solo preparan. Por eso concentra el riesgo residual que las medidas deben reducir.
+
+\subsection{6.7. Riesgo residual}\label{riesgo-residual}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1100}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Escenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Riesgo inicial
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Medidas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Riesgo residual
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & 20 (Alta) & Segmentación y cortafuegos que limiten el puerto 502 al HMI; lista de control de acceso por IP; límite de consigna y enclavamiento de nivel alto en el PLC; SIS independiente; detección de escrituras desde orígenes no autorizados & 6 (Baja-Media) \\
+\end{longtable}
+}
+
+Con segmentación y un enclavamiento que pare la bomba por nivel alto con lógica independiente, la probabilidad baja (el atacante ya no alcanza el PLC con facilidad) y el impacto se acota (el desbordamiento se evita aunque la escritura llegue). El detalle de las medidas está en el capítulo 7.
+
+\subsection{6.8. Limitaciones}\label{limitaciones-impacto}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Proceso simulado.} El desbordamiento y sus efectos se analizan sobre el modelo \texttt{process\_model.py}, no sobre una instalación real.
+\item
+  \textbf{Sin SIS real.} La evaluación del riesgo residual supone un SIS que en el laboratorio no existe; su eficacia real dependería de su diseño.
+\item
+  \textbf{Escalas cualitativas.} La probabilidad y el impacto se puntúan de forma cualitativa (1--5); no se dispone de datos de frecuencia reales.
+\item
+  \textbf{Un solo escenario desarrollado.} El análisis se centra en S1; S2 y S3 se valoran de forma comparativa pero no se desarrollan con la misma profundidad.
+\end{itemize}

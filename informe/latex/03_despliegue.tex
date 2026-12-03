@@ -1,0 +1,97 @@
+\section{3. Despliegue del laboratorio (4.2 --- 25 \%)}\label{despliegue-del-laboratorio-4.2-25}
+
+\subsection{3.1. Herramientas y versiones}\label{herramientas-y-versiones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Herramienta & Versión & Uso \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Docker/Podman & {[} {]} & {[}Contenedores{]} \\
+Python & {[}3.12{]} & {[}Scripts{]} \\
+PyModbus & {[}3.7.4{]} & {[}PLC/HMI{]} \\
+Wireshark & {[}4.x{]} & {[}Análisis{]} \\
+tcpdump & {[}4.99+{]} & {[}Captura{]} \\
+{[}Opcional{]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{3.2. Topología y direccionamiento}\label{topologuxeda-y-direccionamiento}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Host & IP & Puerto & Función \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PLC & 172.28.0.10 & 502/TCP & {[} {]} \\
+HMI & 172.28.0.11 & Efímero & {[} {]} \\
+Captura & Comparte HMI & --- & {[} {]} \\
+Atacante & 172.28.0.66 & Efímero & {[} {]} \\
+\end{longtable}
+}
+
+\textbf{Figura 2.} Topología de red. {[}Fuente: elaboración propia.{]}
+
+\subsection{3.3. Configuración del entorno}\label{configuraciuxf3n-del-entorno}
+
+{[}Explica el \texttt{compose.yml}: servicios, red, volúmenes, healthcheck, capacidades. Incluye el archivo completo en el anexo y aquí solo los fragmentos relevantes.{]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Fragmento relevante del compose.yml}
+\KeywordTok{[}\AttributeTok{ }\KeywordTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{3.4. Procedimiento de despliegue}\label{procedimiento-de-despliegue}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  {[}Clonar el repositorio.{]}
+\item
+  {[}Ejecutar \texttt{docker\ compose\ up\ -d\ -\/-build}.{]}
+\item
+  {[}Comprobar \texttt{docker\ compose\ ps}.{]}
+\item
+  {[}Revisar logs del PLC y del HMI.{]}
+\item
+  {[}Verificar conectividad y captura.{]}
+\end{enumerate}
+
+\subsection{3.5. Problemas encontrados y soluciones}\label{problemas-encontrados-y-soluciones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Problema & Causa & Solución \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{3.6. Reproducibilidad}\label{reproducibilidad}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  Versiones fijadas.
+\item[$\square$]
+  Comandos documentados.
+\item[$\square$]
+  Sin rutas absolutas.
+\item[$\square$]
+  Prueba desde una copia limpia.
+\item[$\square$]
+  PCAP de ejemplo incluido.
+\end{itemize}

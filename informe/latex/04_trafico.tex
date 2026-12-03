@@ -1,0 +1,116 @@
+\section{4. Análisis del tráfico (4.2 --- 25 \%)}\label{anuxe1lisis-del-truxe1fico-4.2-25}
+
+\subsection{4.1. Método de captura}\label{muxe9todo-de-captura}
+
+{[}Explica dónde se capturó, con qué comando, durante cuánto tiempo y en qué condiciones. Si se usó un sidecar, explica por qué y qué limitación tiene.{]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{[comando}\NormalTok{ de captura]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{4.2. Participantes}\label{participantes}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Rol & IP & MAC & Puerto & Protocolo \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}PLC{]} & {[}172.28.0.10{]} & {[} {]} & {[}502{]} & {[}Modbus/TCP{]} \\
+{[}HMI{]} & {[}172.28.0.11{]} & {[} {]} & {[} {]} & {[}Modbus/TCP{]} \\
+{[}Atacante{]} & {[}172.28.0.66{]} & {[} {]} & {[} {]} & {[}Modbus/TCP{]} \\
+\end{longtable}
+}
+
+\subsection{4.3. Operaciones representativas}\label{operaciones-representativas}
+
+\subsubsection{4.3.1. Operación A --- {[}Lectura de nivel y temperatura (FC3){]}}\label{operaciuxf3n-a-lectura-de-nivel-y-temperatura-fc3}
+
+{[}Contexto, filtro, frames, bytes, interpretación, implicación de seguridad.{]}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Campo & Bytes & Valor & Interpretación \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Transaction ID & {[} {]} & {[} {]} & {[} {]} \\
+Protocol ID & {[} {]} & {[} {]} & {[} {]} \\
+Length & {[} {]} & {[} {]} & {[} {]} \\
+Unit ID & {[} {]} & {[} {]} & {[} {]} \\
+Function Code & {[} {]} & {[} {]} & {[} {]} \\
+Dirección & {[} {]} & {[} {]} & {[} {]} \\
+Cantidad/valor & {[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\textbf{Figura 3.} {[}Captura de Wireshark o flujo de la operación.{]} {[}Fuente: elaboración propia.{]}
+
+\subsubsection{4.3.2. Operación B --- {[}Cambio de consigna (FC6){]}}\label{operaciuxf3n-b-cambio-de-consigna-fc6}
+
+{[}Contexto, filtro, frames, bytes, interpretación.{]}
+
+\subsubsection{4.3.3. Operación C --- {[}Escritura no autorizada (FC6 + FC5){]}}\label{operaciuxf3n-c-escritura-no-autorizada-fc6-fc5}
+
+{[}Contexto, frames, diferencia de IP, interpretación, efecto en el proceso.{]}
+
+\subsection{4.4. Variables observadas}\label{variables-observadas}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Variable & Dirección & Valor observado & Unidad & Interpretación \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}Nivel{]} & {[}HR 0{]} & {[} {]} & {[}\%{]} & {[} {]} \\
+{[}Temperatura{]} & {[}HR 1{]} & {[} {]} & {[}°C{]} & {[} {]} \\
+{[}Consigna{]} & {[}HR 2{]} & {[} {]} & {[}\%{]} & {[} {]} \\
+{[}Bomba{]} & {[}CO 0{]} & {[} {]} & {[}0/1{]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{4.5. Mecanismos de seguridad}\label{mecanismos-de-seguridad}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Mecanismo & ¿Presente? & Evidencia & Consecuencia \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Autenticación & {[}No{]} & {[} {]} & {[} {]} \\
+Autorización & {[}No{]} & {[} {]} & {[} {]} \\
+Cifrado & {[}No{]} & {[} {]} & {[} {]} \\
+Integridad & {[}No{]} & {[} {]} & {[} {]} \\
+Replay & {[}No{]} & {[} {]} & {[} {]} \\
+Auditoría & {[}No{]} & {[} {]} & {[} {]} \\
+Segmentación & {[}No{]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{4.6. Interpretación}\label{interpretaciuxf3n}
+
+{[}Qué puede hacer un atacante con esta visibilidad. Relaciona con las propiedades de seguridad y con el proceso.{]}
+
+\subsection{4.7. Limitaciones}\label{limitaciones-trafico}
+
+\begin{itemize}
+\tightlist
+\item
+  {[}Punto de captura.{]}
+\item
+  {[}Red plana.{]}
+\item
+  {[}Proceso simulado.{]}
+\item
+  {[}Tráfico de laboratorio, no de planta.{]}
+\end{itemize}

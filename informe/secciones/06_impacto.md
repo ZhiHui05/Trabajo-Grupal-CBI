@@ -27,7 +27,7 @@ La amenaza prioritaria es **T0836 — Modify Parameter**: la escritura no autori
 
 Los registros del PLC y del HMI durante el ataque están en `evidencias/logs/plc_ataque_20261127.txt` y `hmi_ataque_20261127.txt`.
 
-**Figura 5.** Escenario de ataque. [Fuente: elaboración propia.]
+**Figura 11.** Escenario de ataque. [Fuente: elaboración propia.]
 
 ## 6.3. Condiciones necesarias
 
@@ -63,7 +63,7 @@ Escala cualitativa 1–5; R = P × I.
 | S2 | Interceptación y manipulación de la vista del operador | Comunicación HMI–PLC | T0830 / T0832 | 2 | 4 | 8 | Media |
 | S3 | Escucha del tráfico y mapeo de variables | Confidencialidad del proceso | T0842 / T0861 | 5 | 2 | 10 | Media |
 
-**Figura 6.** Matriz de riesgo. [Fuente: elaboración propia.]
+**Figura 12.** Matriz de riesgo. [Fuente: elaboración propia.]
 
 ## 6.6. Priorización
 

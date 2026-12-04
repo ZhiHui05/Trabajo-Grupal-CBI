@@ -1,0 +1,1846 @@
+% ---------------------------------------------------------------------------
+% Memoria del Grupo CBI — Ciberseguridad Industrial (GIIROB 2026/27)
+% Fuente canónica del informe. Compilar con XeLaTeX (véase README.md).
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+
+% --- Idioma y tipografía ---------------------------------------------------
+\usepackage{xcolor}
+\usepackage{fontspec}
+\usepackage[spanish,es-tabla]{babel}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Consolas}
+
+% --- Márgenes y figuras ----------------------------------------------------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../}{./}}
+\usepackage{float}
+\floatplacement{figure}{H}
+
+% --- Tablas -----------------------------------------------------------------
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{multirow}
+
+% --- Pies de figura y tabla -------------------------------------------------
+\usepackage{caption}
+\captionsetup{labelformat=empty,justification=raggedright,singlelinecheck=false}
+% Pandoc marca las longtable sin título con \def\LTcaptype{none}; caption
+% espera que sea un contador, así que se declara uno auxiliar.
+\newcounter{none}
+
+% --- Listas y títulos -------------------------------------------------------
+\usepackage{enumitem}
+\usepackage{titlesec}
+% Permite partir nombres de archivo y rutas largas dentro de \texttt en las
+% tablas estrechas (p. ej. 03_escritura_setpoint_20261127.pcapng).
+\usepackage{seqsplit}
+\usepackage{etoolbox}
+\usepackage{ragged2e}
+\AtBeginEnvironment{longtable}{%
+  \footnotesize
+  \let\origtexttt\texttt
+  \renewcommand{\texttt}[1]{\origtexttt{\seqsplit{#1}}}%
+}
+\titleformat{\section}{\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{2.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+% --- Código y resaltado de pandoc ------------------------------------------
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+\newenvironment{Shaded}{}{}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\KeywordTok}[1]{\textbf{#1}}
+\newcommand{\DataTypeTok}[1]{#1}
+\newcommand{\DecValTok}[1]{#1}
+\newcommand{\BaseNTok}[1]{#1}
+\newcommand{\FloatTok}[1]{#1}
+\newcommand{\CharTok}[1]{#1}
+\newcommand{\StringTok}[1]{#1}
+\newcommand{\CommentTok}[1]{\textit{#1}}
+\newcommand{\OtherTok}[1]{#1}
+\newcommand{\AlertTok}[1]{\textbf{#1}}
+\newcommand{\FunctionTok}[1]{#1}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\ErrorTok}[1]{\textbf{#1}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\PreprocessorTok}[1]{#1}
+\newcommand{\AttributeTok}[1]{#1}
+\newcommand{\VariableTok}[1]{#1}
+\newcommand{\ControlFlowTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{#1}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\ConstantTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{#1}
+\newcommand{\SpecialStringTok}[1]{#1}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\DocumentationTok}[1]{#1}
+\newcommand{\AnnotationTok}[1]{#1}
+\newcommand{\CommentVarTok}[1]{#1}
+\newcommand{\InformationTok}[1]{#1}
+\newcommand{\WarningTok}[1]{#1}
+\newcommand{\VerbatimStringTok}[1]{#1}
+
+% --- Símbolos y glifos ------------------------------------------------------
+\usepackage{amssymb}
+\usepackage{newunicodechar}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{▲}{\ensuremath{\blacktriangle}}
+\newunicodechar{▶}{\ensuremath{\blacktriangleright}}
+\newunicodechar{☐}{\ensuremath{\square}}
+
+% --- Numeración: los títulos ya llevan su número ---------------------------
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+
+% --- Hiperenlaces -----------------------------------------------------------
+\usepackage[colorlinks=true,
+            linkcolor=blue!45!black,
+            urlcolor=blue!60!black,
+            citecolor=blue!45!black,
+            bookmarksnumbered=false,
+            pdftitle={Análisis de ciberseguridad de comunicaciones industriales},
+            pdfauthor={Grupo CBI}]{hyperref}
+\usepackage{xurl}
+
+% --- Ajustes de composición -------------------------------------------------
+\setlength{\emergencystretch}{3em}
+\tolerance=1200
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Macro de pandoc 3.x para acotar imágenes al ancho/alto del texto.
+\newsavebox{\pandocboundedbox}
+\newcommand{\pandocbounded}[1]{%
+  \sbox{\pandocboundedbox}{#1}%
+  \ifdim\wd\pandocboundedbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\pandocboundedbox}}%
+  \else
+    \ifdim\dimexpr\ht\pandocboundedbox+\dp\pandocboundedbox\relax>\textheight
+      \resizebox{!}{\textheight}{\usebox{\pandocboundedbox}}%
+    \else
+      \usebox{\pandocboundedbox}%
+    \fi
+  \fi
+}
+
+\begin{document}
+
+% --- Portada ----------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{2.2cm}
+  {\large Ciberseguridad Industrial · GIIROB · Curso 2026/27\par}
+  \vspace{1.4cm}
+  {\LARGE\bfseries Análisis de ciberseguridad de comunicaciones industriales\par}
+  \vspace{0.9cm}
+  {\large Escenario: Modbus/TCP — control de nivel de un depósito\par}
+  \vfill
+  {\large\bfseries Grupo CBI — GIIROB 2026/27\par}
+  \vspace{0.6cm}
+  {\normalsize
+    Zhihui Li\\
+    Luis Mario Laesa Sunday\\
+    Luis Roberto Quintanilla Torrez\\
+    Kai Aoiz Canillas\par}
+  \vspace{0.9cm}
+  {\normalsize Profesor: José Vera Pérez\par}
+  \vspace{0.4cm}
+  {\normalsize 03/12/2026\par}
+  \vfill
+\end{titlepage}
+
+% --- Índice -----------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% --- Cuerpo -----------------------------------------------------------------
+% ===== 00_portada_resumen.tex =====
+\section{Resumen ejecutivo}\label{resumen-ejecutivo}
+
+Los protocolos industriales como Modbus/TCP se diseñaron para redes cerradas y no autentican, no cifran y no protegen la integridad de los mensajes. Este trabajo evalúa qué significa esa carencia en un proceso concreto y qué medidas la compensan.
+
+\textbf{Escenario.} Un PLC virtual (PyModbus) simula el llenado de un depósito: nivel, consigna, bomba, temperatura, caudal, presión y alarma de nivel alto. Un HMI lo supervisa cada segundo por Modbus/TCP (puerto 502). Ambos están en una red Docker aislada (\texttt{172.28.0.0/24}), junto con un contenedor atacante (\texttt{172.28.0.66}) y un punto de captura.
+
+\textbf{Metodología.} Se desplegó el laboratorio y se hicieron tres capturas: línea base, reconocimiento y escritura no autorizada. El tráfico se analizó en Wireshark y las debilidades se relacionaron con MITRE ATT\&CK for ICS, distinguiendo entre lo observado, lo posible y lo demostrado. Después se analizó el impacto de la amenaza prioritaria, se propusieron medidas según IEC 62443 y se validaron las reglas de detección sobre los PCAP.
+
+\textbf{Hallazgos principales:}
+
+\begin{itemize}
+\tightlist
+\item
+  El tráfico Modbus/TCP viaja en claro y no identifica al cliente: todas las variables del proceso son legibles en la captura (T0842).
+\item
+  Sin credenciales, un cliente no autorizado descubre el Unit ID, el bloque de direcciones y el significado de los registros (T0861).
+\item
+  Se demostró una escritura no autorizada: la consigna pasó del 60 \% al 95 \% (FC6) y la bomba se arrancó (FC5). El nivel llegó al 105 \%, con desbordamiento en el modelo (T0836, T0855, T0831).
+\item
+  El \emph{Adversary-in-the-Middle} (T0830) es técnicamente posible, pero no se reprodujo en la red de Docker, y se declara así.
+\item
+  Las reglas de detección propuestas no dieron falsos positivos en la línea base y detectaron la escritura en la primera petición, 47 s antes de la alarma de nivel alto.
+\end{itemize}
+
+\textbf{Riesgo prioritario.} La escritura no autorizada de la consigna y de la bomba (S1, T0836) solo exige alcanzar el puerto 502 y que no haya control de acceso. Tiene probabilidad alta, impacto físico máximo y riesgo 20 de 25. El incidente FrostyGoop (Lviv, 2024) muestra el mismo patrón en una instalación real.
+
+\textbf{Recomendaciones.} (1) Segmentar la red OT y no exponer nunca el puerto 502 fuera de la zona de control. (2) Filtrar el conducto HMI--PLC por cliente, función, dirección y rango. (3) Poner límites de consigna en el PLC y un SIS independiente. (4) Monitorizar las escrituras Modbus con las reglas validadas. Con estas medidas, el riesgo de S1 baja de 20 a 6.
+
+\textbf{Limitaciones.} El proceso es simulado y no hay SIS real. El atacante parte de dentro de la red. Solo se ha validado la detección, no el bloqueo, y la captura se hizo desde un punto privilegiado (el PLC).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Abreviaturas}\label{abreviaturas}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Sigla & Significado \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PLC & Programmable Logic Controller \\
+HMI & Human-Machine Interface \\
+SCADA & Supervisory Control and Data Acquisition \\
+SIS & Safety Instrumented System \\
+OT & Operational Technology \\
+IT & Information Technology \\
+FC & Function Code \\
+HR & Holding Register \\
+IR & Input Register \\
+CO & Coil \\
+DI & Discrete Input \\
+MITM & Adversary-in-the-Middle \\
+IDS/IPS & Intrusion Detection/Prevention System \\
+DPI & Deep Packet Inspection \\
+MFA & Multi-Factor Authentication \\
+SL-T & Security Level Target \\
+FR & Foundational Requirement \\
+DMZ & Demilitarized Zone \\
+MBAP & Modbus Application Protocol header \\
+PDU & Protocol Data Unit \\
+PCAP & Packet Capture \\
+\end{longtable}
+}
+% ===== fin 00_portada_resumen.tex =====
+
+% ===== 01_introduccion.tex =====
+\section{1. Introducción y objetivos}\label{introducciuxf3n-y-objetivos}
+
+\subsection{1.1. Contexto}\label{contexto}
+
+Los procesos industriales (bombeo de agua, calefacción urbana, plantas químicas o de alimentación) se controlan con PLC supervisados desde un HMI o un SCADA. La comunicación entre ellos usa protocolos industriales como \textbf{Modbus/TCP}, diseñados para redes cerradas y de confianza. Por eso, en su forma original, no autentican a quien envía una orden, no cifran los datos y no comprueban su integridad.
+
+Esa suposición de confianza ya no se cumple. Las redes OT se conectan con la red corporativa, con proveedores remotos y, por error, con Internet. En ese contexto, cualquier equipo que alcance el puerto 502 de un PLC puede leer el estado del proceso y cambiar sus consignas. No es una amenaza teórica: en enero de 2024, el malware FrostyGoop usó exactamente esta vía, escribiendo registros Modbus, para dejar sin calefacción a más de 600 edificios de Lviv (capítulo 8).
+
+Este trabajo estudia esa debilidad sobre un caso concreto y reproducible: un depósito con control de nivel por Modbus/TCP.
+
+\subsection{1.2. Objetivo}\label{objetivo}
+
+Desplegar un escenario de comunicación industrial virtualizado basado en Modbus/TCP y hacer una evaluación básica de su ciberseguridad. El trabajo combina la experimentación (captura de tráfico y reproducción de ataques) con el análisis de amenazas según MITRE ATT\&CK for ICS, de su impacto sobre el proceso y de las medidas para reducirlo.
+
+\subsection{1.3. Objetivos específicos}\label{objetivos-especuxedficos}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Describir el proceso, sus variables y cómo las intercambian el PLC y el HMI mediante Modbus/TCP (capítulo 2).
+\item
+  Desplegar un laboratorio reproducible con contenedores Docker y una red aislada (capítulo 3).
+\item
+  Capturar el tráfico e interpretarlo en Wireshark: participantes, operaciones, variables y ausencia de mecanismos de seguridad (capítulo 4).
+\item
+  Relacionar las debilidades con técnicas de MITRE ATT\&CK for ICS. Para cada una se distingue entre vulnerabilidad observada, ataque posible y ataque demostrado (capítulo 5).
+\item
+  Analizar el impacto de la amenaza prioritaria sobre el proceso y justificar por qué es la prioritaria (capítulo 6).
+\item
+  Proponer medidas de protección y de detección, y validar al menos la detección con las capturas (capítulo 7).
+\item
+  Contrastar el escenario con un incidente real documentado (capítulo 8).
+\end{enumerate}
+
+\subsection{1.4. Alcance y límites}\label{alcance-y-luxedmites}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Incluido:} protocolo Modbus/TCP; un proceso simulado de llenado de depósito; red Docker aislada (\texttt{172.28.0.0/24}) con PLC, HMI, atacante y captura; tres capturas (línea base, reconocimiento y escritura no autorizada); técnicas MITRE asociadas; análisis de impacto; propuesta de controles y validación \emph{offline} de la detección.
+\item
+  \textbf{Excluido:} PLC físico; red de planta real; SIS real; requisitos de tiempo real; auditoría formal IEC 62443; pruebas de denegación de servicio (T0814); ataques fuera del laboratorio.
+\item
+  \textbf{Supuestos:} el atacante ya tiene conectividad con la red del PLC (el acceso inicial no se reproduce); el proceso se rige por el modelo \texttt{process\_model.py}; las versiones de software están fijadas (Python 3.12, PyModbus 3.7.4, imagen base por \emph{digest}).
+\end{itemize}
+
+\begin{quote}
+\textbf{Aviso ético.} El laboratorio es deliberadamente inseguro y los scripts de ataque se ejecutaron solo dentro de la red aislada del propio grupo, con fines académicos.
+\end{quote}
+
+\subsection{1.5. Metodología}\label{metodologuxeda}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Definición del escenario.} Elección de Modbus/TCP por ser el protocolo más extendido y el que menos protección incorpora. Diseño del proceso y del mapa de registros.
+\item
+  \textbf{Despliegue.} PLC, HMI, atacante y captura en contenedores Docker con direcciones fijas y Compose versionado.
+\item
+  \textbf{Captura.} Tres experimentos con \texttt{tcpdump} en el PLC: línea base con el HMI en monitorización, reconocimiento con \texttt{scan\_recon.py} y escritura no autorizada con \texttt{attack\_write.py}. Los PCAP se conservan con su hash en \texttt{evidencias/MANIFEST.md}.
+\item
+  \textbf{Análisis del tráfico} en Wireshark, citando siempre el PCAP y los frames.
+\item
+  \textbf{Investigación de amenazas.} Selección de técnicas de MITRE ATT\&CK for ICS a partir del comportamiento observado, no del catálogo.
+\item
+  \textbf{Impacto.} Escenario de ataque, condiciones, consecuencias y matriz de riesgo.
+\item
+  \textbf{Controles y validación.} Medidas por zonas y conductos (IEC 62443) y reglas de detección probadas sobre los PCAP con \texttt{detect\_modbus.py}.
+\end{enumerate}
+
+\subsection{1.6. Organización del grupo}\label{organizaciuxf3n-del-grupo}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Paquete
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Contenido
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Responsable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Revisa
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & Despliegue y tráfico (cap. 3--4), capturas y evidencias & Luis Mario Laesa Sunday & Zhihui Li \\
+B & MITRE ATT\&CK for ICS (cap. 5) y \texttt{scan\_recon.py} & Zhihui Li & Luis Roberto Quintanilla Torrez \\
+C & Escenario e impacto (cap. 2 y 6) & Luis Roberto Quintanilla Torrez & Kai Aoiz Canillas \\
+D & Detección y protección, incidente real, introducción, resumen, conclusiones y montaje (cap. 0, 1, 7--9) & Kai Aoiz Canillas & Luis Mario Laesa Sunday \\
+\end{longtable}
+}
+
+El trabajo se coordinó en un repositorio Git común. La correspondencia entre cada requisito del enunciado, la sección que lo cubre y su evidencia se mantiene en \texttt{TRAZABILIDAD.md}.
+% ===== fin 01_introduccion.tex =====
+
+% ===== 02_escenario.tex =====
+\section{2. Descripción del escenario industrial (4.1 --- 15 \%)}\label{descripciuxf3n-del-escenario-industrial-4.1-15}
+
+\subsection{2.1. Proceso}\label{proceso}
+
+El laboratorio reproduce el \textbf{lazo de llenado de un depósito} de una planta de proceso. Una bomba (\texttt{P-101}) impulsa líquido hacia el depósito; un transmisor de nivel (\texttt{LT-101}) mide cuánto hay, y el objetivo del control es mantener el nivel cerca de una \textbf{consigna} (\texttt{SP-101}, 60 \% por defecto). Un transmisor de temperatura (\texttt{TT-101}), un caudalímetro (\texttt{FT-101}) y un transmisor de presión (\texttt{PT-101}) completan la instrumentación, y un interruptor de nivel alto (\texttt{LS-101}) actúa como alarma cuando el depósito se acerca al rebose.
+
+El controlador (PLC) simula la física del depósito: con la bomba en marcha a 1450 rpm el nivel sube unos 0,8 puntos porcentuales por segundo y el caudal es de 60 L/min; con la bomba parada, el nivel baja lentamente por consumo (0,05 \%/s) y el caudal y la presión caen a cero. La alarma \texttt{LS-101} se activa al llegar al 90 \% y el modelo permite superar el 100 \% para representar el \textbf{desbordamiento} en el escenario de ataque.
+
+El HMI supervisa el proceso leyendo todas las variables cada segundo. En su modo de operación cierra el lazo: si el nivel baja de la consigna arranca la bomba, y si sube por encima la detiene. Esta separación de papeles ---el PLC simula y publica, el HMI supervisa y manda--- es la que se analiza desde el punto de vista de la ciberseguridad.
+
+\subsection{2.2. Actores y funciones}\label{actores-y-funciones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Actor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Implementación
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Función
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Dirección
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PLC virtual & Python + PyModbus 3.7.4 (\texttt{plc\_server.py}) & Servidor Modbus/TCP: simula el proceso y publica las variables; acepta lecturas y escrituras & 172.28.0.10:502 \\
+HMI/SCADA & Python + PyModbus (\texttt{hmi\_client.py}) & Cliente Modbus: supervisa cada 1 s y, en modo \texttt{-\/-operate}, controla consigna y bomba & 172.28.0.11 \\
+Captura & tcpdump (servicio \texttt{capture} / captura en el PLC) & Registra el tráfico Modbus para análisis en Wireshark & Comparte el \emph{namespace} del HMI \\
+Atacante & Python + PyModbus (\texttt{attack\_write.py}, \texttt{scan\_recon.py}) & Cliente no autorizado: sondea, lee y escribe registros del PLC & 172.28.0.66 \\
+\end{longtable}
+}
+
+Los cuatro actores conviven en una red Docker aislada (\texttt{ics\_net}, subred 172.28.0.0/24) con direcciones IP fijas para que el informe y las capturas sean reproducibles.
+
+\subsection{2.3. Protocolo de comunicación}\label{protocolo-de-comunicaciuxf3n}
+
+El escenario usa \textbf{Modbus/TCP}, un protocolo industrial cliente/servidor (histórico \emph{maestro/esclavo}) que opera sobre el \textbf{puerto TCP 502}. El cliente (HMI o atacante) abre una conexión al servidor (PLC) y le envía peticiones; el servidor responde.
+
+Cada mensaje se compone de:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cabecera MBAP} (7 bytes): identificador de transacción, identificador de protocolo (0), longitud y \textbf{Unit ID} (identificador del esclavo; en el laboratorio, 1).
+\item
+  \textbf{PDU}: un \textbf{código de función} (FC) y sus datos. Los valores numéricos van en \textbf{big-endian}.
+\end{itemize}
+
+Los códigos de función usados son FC1 (\emph{Read Coils}), FC2 (\emph{Read Discrete Inputs}), FC3 (\emph{Read Holding Registers}), FC4 (\emph{Read Input Registers}), FC5 (\emph{Write Single Coil}) y FC6 (\emph{Write Single Register}). Si una petición no es válida, el servidor devuelve una \textbf{respuesta de excepción} (p.~ej. \texttt{0x02}, \emph{Illegal Data Address}).
+
+La característica decisiva para este trabajo es que \textbf{Modbus/TCP no incorpora autenticación, autorización ni cifrado}. No hay usuario ni contraseña, el PLC no distingue qué cliente le escribe, y las peticiones y respuestas viajan en texto claro. Cualquier host con acceso al puerto 502 puede leer y escribir cualquier registro. Esta ausencia de controles es el origen de todas las debilidades analizadas en los bloques 4.3 y 4.4.
+
+\subsection{2.4. Variables de proceso}\label{variables-de-proceso}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0700}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1050}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0700}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0450}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2550}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Tag
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Dirección
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+FC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Escala
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Origen
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Significado y consecuencia de su manipulación
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Nivel & LT-101 & HR 0 (40001) & uint16 & 3 & /10 \% & PLC & Nivel del depósito. Falsearlo en lectura (vía MITM) ocultaría un llenado peligroso al operador \\
+Temperatura & TT-101 & HR 1 (40002) & uint16 & 3 & /10 °C & PLC & Temperatura del líquido. Valor informativo en este proceso \\
+Consigna & SP-101 & HR 2 (40003) & uint16 & 3/6 & \% & HMI & Nivel objetivo. Subirla hace que el HMI mantenga la bomba y lleve el depósito a ese valor; es el parámetro de T0836 \\
+Velocidad & PV-101 & HR 3 (40004) & uint16 & 3/6 & rpm & HMI & Velocidad de la bomba. Subirla acelera el llenado y aumenta caudal y presión \\
+Bomba & P-101 & CO 0 (00001) & bool & 1/5 & 0/1 & HMI & Marcha/paro de la bomba. Forzarla a 1 arranca el llenado aunque el nivel sea alto \\
+Nivel alto & LS-101 & DI 0 (10001) & bool & 2 & 0/1 & PLC & Alarma de nivel ≥ 90 \%. Solo lectura para el cliente \\
+Caudal & FT-101 & IR 0 (30001) & uint16 & 4 & /10 L/min & PLC & Caudal impulsado. Solo lectura \\
+Presión & PT-101 & IR 1 (30002) & uint16 & 4 & /10 bar & PLC & Presión de impulsión. Solo lectura \\
+\end{longtable}
+}
+
+Las variables de solo lectura para el cliente (entradas discretas DI e \emph{input registers} IR) representan medidas de campo; las que el cliente puede escribir (\emph{holding registers} HR y \emph{coils} CO) representan consignas y mandos. La manipulación de mayor impacto es la de los elementos escribibles que cierran el lazo: la consigna (HR 2), la velocidad (HR 3) y la marcha de la bomba (CO 0).
+
+\subsection{2.5. Operaciones}\label{operaciones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Operación
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Origen → Destino
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+FC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Frecuencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Descripción
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lectura de nivel, temperatura, consigna y velocidad & HMI → PLC & 3 & 1 s & Lee en bloque HR 0--3 (\texttt{start=0}, \texttt{count=4}) \\
+Lectura de caudal y presión & HMI → PLC & 4 & 1 s & Lee en bloque IR 0--1 \\
+Lectura de nivel alto & HMI → PLC & 2 & 1 s & Lee la entrada discreta DI 0 \\
+Lectura del estado de la bomba & HMI → PLC & 1 & 1 s & Lee las \emph{coils} CO 0--1 \\
+Cambio de consigna & HMI → PLC & 6 & Manual / modo operación & Escribe el nivel objetivo en HR 2 \\
+Marcha o paro de la bomba & HMI → PLC & 5 & Según el nivel & Escribe CO 0 para arrancar o parar la bomba \\
+\end{longtable}
+}
+
+La captura de línea base (\texttt{01\_baseline\_20261127.pcapng}) registra el ciclo de lectura (FC3, FC4, FC2, FC1) repetido cada segundo; las escrituras FC6 y FC5 aparecen cuando el HMI opera o cuando un cliente las ejecuta.
+
+\subsection{2.6. Arquitectura y comunicaciones}\label{arquitectura-y-comunicaciones}
+
+La red \texttt{ics\_net} es una red \emph{bridge} de Docker con subred 172.28.0.0/24. El PLC escucha en 172.28.0.10:502; el HMI (172.28.0.11) y el atacante (172.28.0.66) son clientes. El puerto 502 \textbf{no se publica} en el equipo anfitrión: la práctica recomendada es no exponer el PLC fuera de su zona, y la red aislada evita accidentes.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{            ics\_net  172.28.0.0/24  (Modbus/TCP, puerto 502, en claro)}
+
+\NormalTok{   HMI 172.28.0.11  ──FC1/2/3/4 (lectura 1 s)──▶  PLC 172.28.0.10:502}
+\NormalTok{        │           ──FC5/6 (escritura)────────▶   (simula el depósito}
+\NormalTok{        │                                            y la bomba)}
+\NormalTok{   capture (comparte namespace del HMI)                 ▲}
+\NormalTok{                                                        │ FC3/FC6/FC5}
+\NormalTok{   Atacante 172.28.0.66 ──sondeo, lectura y escritura──┘}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Figura 1.} Arquitectura del laboratorio. {[}Fuente: elaboración propia.{]}
+
+El flujo normal es el bucle de supervisión HMI→PLC cada segundo. El flujo anómalo es el del atacante, que al estar en la misma red y sin ningún control de acceso puede dirigirse directamente al puerto 502 del PLC con las mismas funciones que el HMI.
+
+\subsection{2.7. Uso en una planta industrial real}\label{uso-en-una-planta-industrial-real}
+
+El mismo patrón ---un PLC que controla una bomba y un nivel, supervisado por un HMI sobre Modbus/TCP--- aparece en \textbf{estaciones de bombeo de agua potable o residual, depósitos de proceso en plantas químicas y de alimentación, y sistemas de trasiego}. En una instalación real se añadirían:
+
+\begin{itemize}
+\tightlist
+\item
+  Un \textbf{historian} que registra las variables para trazabilidad y análisis.
+\item
+  Una \textbf{red OT segmentada} en zonas y conductos (IEC 62443), separada de la red corporativa (IT) por cortafuegos industriales.
+\item
+  \textbf{Acceso remoto} controlado (VPN, estación de salto) para mantenimiento.
+\item
+  Un \textbf{SIS} (Safety Instrumented System) independiente que, ante un nivel crítico, pararía la bomba o abriría un alivio con lógica propia, al margen del PLC de control.
+\end{itemize}
+
+El laboratorio reproduce el lazo de control y su protocolo, pero deliberadamente \textbf{no} incluye segmentación, historian ni SIS: esa ausencia es la que permite mostrar las debilidades y, por contraste, justificar las medidas de protección del capítulo 7.
+
+\subsection{2.8. Supuestos y limitaciones del escenario}\label{supuestos-y-limitaciones-del-escenario}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Proceso simulado.} La física del depósito es un modelo sencillo (\texttt{process\_model.py}), no un proceso real; sirve para demostrar causas y efectos, no para dimensionar una instalación.
+\item
+  \textbf{Sin SIS independiente.} No hay capa de seguridad funcional separada del control; en una planta real existiría y acotaría el impacto.
+\item
+  \textbf{Red plana y aislada.} Todos los nodos comparten una única red sin segmentación, por simplicidad; en producción habría zonas, conductos y cortafuegos.
+\item
+  \textbf{Sin requisitos de tiempo real.} Los tiempos de sondeo (1 s) y la simulación son holgados; no se modelan restricciones deterministas.
+\item
+  \textbf{Punto de captura privilegiado.} La captura en el PLC ve todo el tráfico por construcción, lo que facilita el análisis pero no equivale a la posición de un atacante externo (se discute en 4.3).
+\end{itemize}
+% ===== fin 02_escenario.tex =====
+
+% ===== 03_despliegue.tex =====
+\section{3. Despliegue del laboratorio (4.2 --- 25 \%)}\label{despliegue-del-laboratorio-4.2-25}
+
+\subsection{3.1. Herramientas y versiones}\label{herramientas-y-versiones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Herramienta & Versión & Uso \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Docker/Podman & {[} {]} & {[}Contenedores{]} \\
+Python & {[}3.12{]} & {[}Scripts{]} \\
+PyModbus & {[}3.7.4{]} & {[}PLC/HMI{]} \\
+Wireshark & {[}4.x{]} & {[}Análisis{]} \\
+tcpdump & {[}4.99+{]} & {[}Captura{]} \\
+{[}Opcional{]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{3.2. Topología y direccionamiento}\label{topologuxeda-y-direccionamiento}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Host & IP & Puerto & Función \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PLC & 172.28.0.10 & 502/TCP & {[} {]} \\
+HMI & 172.28.0.11 & Efímero & {[} {]} \\
+Captura & Comparte HMI & --- & {[} {]} \\
+Atacante & 172.28.0.66 & Efímero & {[} {]} \\
+\end{longtable}
+}
+
+\textbf{Figura 2.} Topología de red. {[}Fuente: elaboración propia.{]}
+
+\subsection{3.3. Configuración del entorno}\label{configuraciuxf3n-del-entorno}
+
+{[}Explica el \texttt{compose.yml}: servicios, red, volúmenes, healthcheck, capacidades. Incluye el archivo completo en el anexo y aquí solo los fragmentos relevantes.{]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Fragmento relevante del compose.yml}
+\KeywordTok{[}\AttributeTok{ }\KeywordTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{3.4. Procedimiento de despliegue}\label{procedimiento-de-despliegue}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  {[}Clonar el repositorio.{]}
+\item
+  {[}Ejecutar \texttt{docker\ compose\ up\ -d\ -\/-build}.{]}
+\item
+  {[}Comprobar \texttt{docker\ compose\ ps}.{]}
+\item
+  {[}Revisar logs del PLC y del HMI.{]}
+\item
+  {[}Verificar conectividad y captura.{]}
+\end{enumerate}
+
+\subsection{3.5. Problemas encontrados y soluciones}\label{problemas-encontrados-y-soluciones}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Problema & Causa & Solución \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{3.6. Reproducibilidad}\label{reproducibilidad}
+
+\begin{itemize}
+\tightlist
+\item[$\square$]
+  Versiones fijadas.
+\item[$\square$]
+  Comandos documentados.
+\item[$\square$]
+  Sin rutas absolutas.
+\item[$\square$]
+  Prueba desde una copia limpia.
+\item[$\square$]
+  PCAP de ejemplo incluido.
+\end{itemize}
+% ===== fin 03_despliegue.tex =====
+
+% ===== 04_trafico.tex =====
+\section{4. Análisis del tráfico (4.2 --- 25 \%)}\label{anuxe1lisis-del-truxe1fico-4.2-25}
+
+\subsection{4.1. Método de captura}\label{muxe9todo-de-captura}
+
+{[}Explica dónde se capturó, con qué comando, durante cuánto tiempo y en qué condiciones. Si se usó un sidecar, explica por qué y qué limitación tiene.{]}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{[comando}\NormalTok{ de captura]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{4.2. Participantes}\label{participantes}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Rol & IP & MAC & Puerto & Protocolo \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}PLC{]} & {[}172.28.0.10{]} & {[} {]} & {[}502{]} & {[}Modbus/TCP{]} \\
+{[}HMI{]} & {[}172.28.0.11{]} & {[} {]} & {[} {]} & {[}Modbus/TCP{]} \\
+{[}Atacante{]} & {[}172.28.0.66{]} & {[} {]} & {[} {]} & {[}Modbus/TCP{]} \\
+\end{longtable}
+}
+
+\subsection{4.3. Operaciones representativas}\label{operaciones-representativas}
+
+\subsubsection{4.3.1. Operación A --- {[}Lectura de nivel y temperatura (FC3){]}}\label{operaciuxf3n-a-lectura-de-nivel-y-temperatura-fc3}
+
+{[}Contexto, filtro, frames, bytes, interpretación, implicación de seguridad.{]}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Campo & Bytes & Valor & Interpretación \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Transaction ID & {[} {]} & {[} {]} & {[} {]} \\
+Protocol ID & {[} {]} & {[} {]} & {[} {]} \\
+Length & {[} {]} & {[} {]} & {[} {]} \\
+Unit ID & {[} {]} & {[} {]} & {[} {]} \\
+Function Code & {[} {]} & {[} {]} & {[} {]} \\
+Dirección & {[} {]} & {[} {]} & {[} {]} \\
+Cantidad/valor & {[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\textbf{Figura 3.} {[}Captura de Wireshark o flujo de la operación.{]} {[}Fuente: elaboración propia.{]}
+
+\subsubsection{4.3.2. Operación B --- {[}Cambio de consigna (FC6){]}}\label{operaciuxf3n-b-cambio-de-consigna-fc6}
+
+{[}Contexto, filtro, frames, bytes, interpretación.{]}
+
+\subsubsection{4.3.3. Operación C --- {[}Escritura no autorizada (FC6 + FC5){]}}\label{operaciuxf3n-c-escritura-no-autorizada-fc6-fc5}
+
+{[}Contexto, frames, diferencia de IP, interpretación, efecto en el proceso.{]}
+
+\subsection{4.4. Variables observadas}\label{variables-observadas}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Variable & Dirección & Valor observado & Unidad & Interpretación \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}Nivel{]} & {[}HR 0{]} & {[} {]} & {[}\%{]} & {[} {]} \\
+{[}Temperatura{]} & {[}HR 1{]} & {[} {]} & {[}°C{]} & {[} {]} \\
+{[}Consigna{]} & {[}HR 2{]} & {[} {]} & {[}\%{]} & {[} {]} \\
+{[}Bomba{]} & {[}CO 0{]} & {[} {]} & {[}0/1{]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{4.5. Mecanismos de seguridad}\label{mecanismos-de-seguridad}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Mecanismo & ¿Presente? & Evidencia & Consecuencia \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Autenticación & {[}No{]} & {[} {]} & {[} {]} \\
+Autorización & {[}No{]} & {[} {]} & {[} {]} \\
+Cifrado & {[}No{]} & {[} {]} & {[} {]} \\
+Integridad & {[}No{]} & {[} {]} & {[} {]} \\
+Replay & {[}No{]} & {[} {]} & {[} {]} \\
+Auditoría & {[}No{]} & {[} {]} & {[} {]} \\
+Segmentación & {[}No{]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{4.6. Interpretación}\label{interpretaciuxf3n}
+
+{[}Qué puede hacer un atacante con esta visibilidad. Relaciona con las propiedades de seguridad y con el proceso.{]}
+
+\subsection{4.7. Limitaciones}\label{limitaciones-trafico}
+
+\begin{itemize}
+\tightlist
+\item
+  {[}Punto de captura.{]}
+\item
+  {[}Red plana.{]}
+\item
+  {[}Proceso simulado.{]}
+\item
+  {[}Tráfico de laboratorio, no de planta.{]}
+\end{itemize}
+% ===== fin 04_trafico.tex =====
+
+% ===== 05_mitre.tex =====
+\section{5. Investigación de amenazas con MITRE ATT\&CK for ICS (4.3 --- 35 \%)}\label{investigaciuxf3n-de-amenazas-con-mitre-attck-for-ics-4.3-35}
+
+Este capítulo traduce las comunicaciones del laboratorio a técnicas de MITRE ATT\&CK for ICS. No se parte del catálogo de técnicas, sino de lo que el sistema hace: quién habla con el PLC, con qué funciones Modbus, cada cuánto y con qué protección. A partir de ese comportamiento se seleccionan cuatro técnicas principales ---T0842, T0861, T0836 y T0830--- y dos de apoyo ---T0855/T1692.001 y T0831/T0832---, se documentan sus condiciones y evidencias, y se distingue de forma explícita entre vulnerabilidad observada, ataque técnicamente posible y ataque demostrado.
+
+\subsection{5.1. Método de selección}\label{muxe9todo-de-selecciuxf3n}
+
+La línea base (\texttt{01\_baseline\_20261127.pcapng}) muestra un diálogo periódico, aproximadamente cada segundo, entre el HMI (\texttt{172.28.0.11}) y el PLC (\texttt{172.28.0.10}) por el puerto TCP 502. El HMI lee los \emph{holding registers} 0--3 con FC3, los \emph{input registers} 0--1 con FC4, la entrada discreta 0 con FC2 y las bobinas 0--1 con FC1. No hay autenticación, cifrado ni código de integridad: los valores de nivel, temperatura, consigna, velocidad, caudal y presión viajan en claro y son legibles en cualquier captura.
+
+De ese comportamiento se derivan cinco preguntas que guían la selección:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  ¿Qué puede obtener un adversario que solo escucha? \textbf{T0842 Network Sniffing}.
+\item
+  ¿Qué puede deducir leyendo direcciones y correlacionando valores? \textbf{T0861 Point \& Tag Identification}.
+\item
+  ¿Qué gana si se coloca entre HMI y PLC? \textbf{T0830 Adversary-in-the-Middle}.
+\item
+  ¿Qué puede modificar con una escritura directa? \textbf{T0836 Modify Parameter}.
+\item
+  ¿Qué efecto tiene esa modificación sobre el proceso? \textbf{T0831 Manipulation of Control} y \textbf{T0832 Manipulation of View}.
+\end{enumerate}
+
+Se descartaron inicialmente las técnicas que no dejan una evidencia clara en este montaje o que exigirían alterar el laboratorio de forma desproporcionada. T0814 \emph{Denial of Service} queda como trabajo futuro: un flood al puerto 502 es fácil de lanzar, pero su efecto ---pérdida de comunicación--- no aporta al análisis de integridad del proceso que ocupa el bloque 4.4, y podría dejar el entorno inestable durante la recogida de evidencias.
+
+Cada técnica se contrastó con la página oficial de MITRE ATT\&CK for ICS, se relacionó con una función y una dirección Modbus concretas, y se clasificó según el nivel de demostración alcanzado (§5.8). Para T0861 se desarrolló un script propio, \texttt{laboratorio/scan\_recon.py}, que automatiza el sondeo de Unit IDs y la lectura secuencial del mapa de registros.
+
+Las capturas citadas en este capítulo se realizaron el 27/11/2026 y los nombres de archivo incluyen esa fecha.
+
+\subsection{5.2. Técnicas seleccionadas}\label{tuxe9cnicas-seleccionadas}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Técnica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Táctica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Relación con el escenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Nivel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Evidencia
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+T0842 & Network Sniffing & Discovery & Modbus/TCP en texto claro; captura en el PLC y \emph{sidecar} del HMI & Demostrada & \texttt{01\_baseline\_20261127.pcapng}, frames 1--9 \\
+T0861 & Point \& Tag Identification & Collection & Sondeo de Unit IDs y lectura secuencial de HR 0--11; inferencia del mapa & Demostrada/\allowbreak parcial & \texttt{02\_reconocimiento\_20261127.pcapng}, frames 300--369 y 398; \texttt{scan\_recon.py} \\
+T0830 & Adversary-in-the-Middle & Collection & ARP spoofing o proxy TCP entre HMI y PLC & Posible (no reproducida) & No se generó PCAP; ver §5.6 \\
+T0836 & Modify Parameter & Impair Process Control & Escritura FC6 de la consigna de nivel (HR 2) & Demostrada & \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 284--291, 954 y 959 \\
+T0855 / T1692.001 & Unauthorized Command Message / Unauthorized Message: Command Message & Impair Process Control (y Evasion) & Escritura FC5 de marcha de bomba (CO 0) & Demostrada (apoyo) & \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 288--289 \\
+T0831 & Manipulation of Control & Impact & Efecto de T0836/T0855 sobre nivel y bomba & Consecuencia & Nivel \textgreater{} 100 \% (frame 954); \texttt{LS-101\ =\ 1} (frame 959) \\
+T0832 & Manipulation of View & Impact & Reescritura de respuestas FC3 mediante MITM & Posible & No reproducida \\
+\end{longtable}
+}
+
+\textbf{Nota de versión.} ATT\&CK for ICS ha reestructurado parte del catálogo. La técnica clásica T0855 \emph{Unauthorized Command Message} aparece en la versión consultada como \textbf{T1692.001 --- Unauthorized Message: Command Message}, con las tácticas \emph{Evasion} e \emph{Impair Process Control}. En este trabajo se mantiene T0855 como referencia histórica y se indica su correspondencia. Todas las fuentes se consultaron el 27/11/2026.
+
+\subsection{5.3. Ficha T0842 --- Network Sniffing}\label{ficha-t0842-network-sniffing}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{ID / nombre} & T0842 · Network Sniffing \\
+\textbf{Táctica} & Discovery \\
+\textbf{Descripción} & El adversario captura tráfico de la red industrial para obtener topología, direcciones, protocolos y valores del proceso. En Modbus/TCP no necesita romper ningún cifrado: las peticiones y respuestas se leen directamente. \\
+\textbf{Condiciones} & Acceso a la red o a un punto de captura (interfaz en modo promiscuo, SPAN/mirror o \emph{host} comprometido); tráfico sin cifrar; capacidad de ejecutar \texttt{tcpdump} o Wireshark; conocer la interfaz y el filtro adecuado. \\
+\textbf{Relación con el escenario} & El PLC (\texttt{172.28.0.10}) y el HMI (\texttt{172.28.0.11}) se comunican por \texttt{eth0} en la red \texttt{ics\_net} con Modbus/TCP. La captura realizada en el PLC ve todas las peticiones y respuestas porque todo el tráfico termina en él. El servicio \texttt{capture}, que comparte el \emph{namespace} del HMI, solo ve la perspectiva del HMI y no el tráfico del atacante. \\
+\textbf{Evidencias} & PCAP \texttt{01\_baseline\_20261127.pcapng}, frames 1--9: sesión TCP hacia el puerto 502, peticiones FC3/FC4/FC2/FC1 y respuestas con nivel, temperatura, consigna, velocidad, caudal y presión en claro. La captura contiene 46 ciclos de sondeo idénticos y ninguna escritura. Ausencia de TLS o de cualquier campo de autenticación en la PDU. \\
+\textbf{Consecuencias} & Pérdida de confidencialidad: el adversario obtiene el mapa de variables, las consignas y el comportamiento del lazo. Es un habilitador directo de T0861, T0836 y T0830. \\
+\textbf{Demostración} & \texttt{docker\ compose\ exec\ plc\ tcpdump\ -i\ eth0\ -s\ 0\ -w\ /app/captures/01\_baseline\_20261127.pcapng\ \textquotesingle{}tcp\ port\ 502\textquotesingle{}}, con el HMI en modo monitor durante 45 s (460 paquetes). El análisis en Wireshark con el filtro \texttt{modbus} permite identificar las peticiones FC3/FC4 y los valores de proceso (frames 1--9). \\
+\textbf{Limitaciones} & La captura en el PLC es un punto de observación privilegiado, no la posición de un atacante externo. En una red \emph{bridge} de Docker el tráfico \emph{unicast} no se difunde a todos los contenedores; para afirmar \emph{sniffing} externo habría que demostrarlo con ARP spoofing, un proxy o un puerto espejo, y eso se trata en T0830. \\
+\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0842 Network Sniffing}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0842/ \\
+\end{longtable}
+}
+
+La Figura 4 muestra la respuesta FC3 del PLC en el \emph{frame} 2 de la línea base tal como la ve cualquier observador del segmento: los cuatro \emph{holding registers} que lee el HMI viajan en claro y sin autenticación, de modo que un tercero con acceso al tráfico obtiene el nivel (\texttt{HR\ 0\ =\ 0}, es decir, 0,0 \%), la temperatura (\texttt{HR\ 1\ =\ 313}, 31,3 °C), la consigna (\texttt{HR\ 2\ =\ 60}, 60 \%) y la velocidad (\texttt{HR\ 3\ =\ 1450}, 1450 rpm) sin más herramienta que un analizador de protocolos.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 4 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}]{figuras/ws_t0842_baseline.png}}
+\caption{Figura 4 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}
+\end{figure}
+
+\subsection{5.4. Ficha T0861 --- Point \& Tag Identification}\label{ficha-t0861-point-tag-identification}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{ID / nombre} & T0861 · Point \& Tag Identification \\
+\textbf{Táctica} & Collection \\
+\textbf{Descripción} & El adversario recopila información sobre los dispositivos y sus puntos o \emph{tags} para identificar componentes, funciones y variables del sistema de control. En Modbus no hay nombres simbólicos: la identificación se consigue leyendo direcciones y correlacionando sus valores con el comportamiento del proceso. \\
+\textbf{Condiciones} & Conectividad al puerto 502; ausencia de autenticación y de autorización por dirección; conocimiento previo mínimo del protocolo; capacidad de observar el patrón de \emph{polling} del HMI o de leer secuencialmente el mapa de registros. \\
+\textbf{Relación con el escenario} & El HMI consulta cada segundo HR 0--3 en bloque (\texttt{start=0}, \texttt{count=4}). Un cliente no autorizado puede recorrer esas mismas direcciones una a una, comprobar qué Unit ID responde y deducir el significado de cada valor: HR 0 se mueve lentamente y coincide con el nivel; HR 2 permanece en 60 y actúa como consigna; HR 3 vale 1450 y se corresponde con las rpm; CO 0 enciende la bomba. \\
+\textbf{Evidencias} & PCAP \texttt{02\_reconocimiento\_20261127.pcapng}, frames 300--369 y 398: peticiones FC3 individuales (\texttt{count=1}) desde \texttt{172.28.0.66} a direcciones consecutivas 0--11, sondeo de Unit IDs y excepción \texttt{0x02} (\emph{Illegal Data Address}) al consultar HR 32. El PLC responde en el Unit ID 1; los Unit IDs 0, 2--5 y 247 devuelven \texttt{0x0B} (\emph{Gateway Target Failed to Respond}) en los frames 302--315. La diferencia con el patrón del HMI ---bloques de 4 cada segundo frente a 12 lecturas unitarias consecutivas--- es en sí misma una señal detectable. \\
+\textbf{Consecuencias} & El adversario obtiene el mapa de variables y las consignas, y puede elegir la escritura de mayor efecto (T0836) sin prueba y error. Pérdida de confidencialidad y reducción del coste de un ataque posterior. \\
+\textbf{Demostración} & \texttt{docker\ compose\ exec\ attacker\ python\ scan\_recon.py\ -\/-host\ plc}, con captura simultánea en el PLC. El script comprueba el puerto, sondea los Unit IDs 0--5 y 247, lee HR 0--11 una a una, consulta CO 0--1, DI 0 e IR 0--1, y fuerza una dirección fuera del bloque para provocar la excepción. Con \texttt{-\/-raw} omite el mapa conocido y muestra solo direcciones y valores crudos. Genera un CSV y una tabla Markdown con el resultado. \\
+\textbf{Limitaciones} & Los nombres \texttt{LT-101}, \texttt{SP-101}, etc. son una interpretación a partir del mapa documentado en \texttt{laboratorio/README.md}, no información que transporte el protocolo. Por eso la técnica se demuestra de forma \textbf{parcial}: el script descubre el Unit ID, el bloque de direcciones válido y el patrón de lectura, pero la asignación de nombres se apoya en ese mapa; una inferencia ciega exigiría correlacionar los valores sin documentación previa. El bloque de \emph{holding registers} tiene 32 posiciones, por lo que HR 4--11 responden 0 y las direcciones inválidas aparecen por encima de 31. \\
+\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0861 Point \& Tag Identification}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0861/ \\
+\end{longtable}
+}
+
+\subsubsection{Mapa de registros identificado}\label{mapa-de-registros-identificado}
+
+Salida de ejemplo de \texttt{scan\_recon.py} (ejecución del 27/11/2026). Los valores de nivel y temperatura varían con el proceso; la correspondencia dirección--variable es la que se deduce del patrón de \emph{polling} y de la escala.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1905}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedleft
+FC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Dirección
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Referencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Variable identificada
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Valor de ejemplo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Interpretación
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+3 & HR 0 & 40001 & \texttt{LT-101} Nivel & 161 & 16,1 \% (valor / 10) \\
+3 & HR 1 & 40002 & \texttt{TT-101} Temperatura & 248 & 24,8 °C (valor / 10) \\
+3 & HR 2 & 40003 & \texttt{SP-101} Consigna de nivel & 60 & 60 \% (sin escala) \\
+3 & HR 3 & 40004 & \texttt{PV-101} Consigna de velocidad & 1450 & 1450 rpm (sin escala) \\
+3 & HR 4--11 & 40005--40012 & Sin asignar & 0 & Direcciones válidas del bloque, sin variable asignada \\
+1 & CO 0 & 00001 & \texttt{P-101} Marcha de bomba & 0 & Bomba parada \\
+1 & CO 1 & 00002 & \texttt{RESET} Reset de alarma & 0 & Sin reset pendiente \\
+2 & DI 0 & 10001 & \texttt{LS-101} Nivel alto & 0 & Nivel por debajo del 90 \% \\
+4 & IR 0 & 30001 & \texttt{FT-101} Caudal & 0 & 0,0 L/min (valor / 10) \\
+4 & IR 1 & 30002 & \texttt{PT-101} Presión & 0 & 0,0 bar (valor / 10) \\
+3 & HR 32 & 40033 & Fuera de mapa & --- & Excepción \texttt{0x02} (\emph{Illegal Data Address}) \\
+\end{longtable}
+}
+
+La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en \texttt{laboratorio/README.md}.
+
+La Figura 5 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2--7 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 5 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}]{figuras/ws_t0861_scan.png}}
+\caption{Figura 5 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}
+\end{figure}
+
+La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el \emph{frame} 398 devuelve la excepción \texttt{0x02} \emph{Illegal Data Address} como respuesta a la lectura de \texttt{HR\ 32} solicitada en el \emph{frame} 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 6 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}]{figuras/ws_t0861_exception.png}}
+\caption{Figura 6 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}
+\end{figure}
+
+\subsection{5.5. Ficha T0836 --- Modify Parameter}\label{ficha-t0836-modify-parameter}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{ID / nombre} & T0836 · Modify Parameter \\
+\textbf{Táctica} & Impair Process Control \\
+\textbf{Descripción} & El adversario modifica parámetros del sistema de control ---consignas, umbrales, ganancias o límites de alarma--- para alterar el comportamiento del proceso sin necesidad de sustituir el programa del controlador. \\
+\textbf{Condiciones} & Capacidad de escritura en el controlador; conocimiento de la dirección del parámetro (HR 2); ausencia de autenticación y de autorización; conectividad al puerto 502; que el HMI no revierta la escritura de forma inmediata. \\
+\textbf{Relación con el escenario} & La consigna de nivel está en HR 2 (40003) y se escribe con FC6. \texttt{attack\_write.py} la cambia de 60 \% a 95 \% y, en la misma ejecución, fuerza la bomba con FC5 sobre CO 0. El PLC acepta la escritura porque no distingue entre el HMI y cualquier otro cliente. \\
+\textbf{Evidencias} & PCAP \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 284--291, 954 y 959: petición FC6 con \texttt{HR2\ =\ 95} desde \texttt{172.28.0.66} (frame 284), respuesta FC6 que repite la escritura (frame 286), petición FC5 con \texttt{CO0\ =\ 1} (frame 288) y su respuesta (frame 289). En la consulta FC3 posterior del HMI, el valor de consigna ya es 95 (frame 291); el nivel sube hasta el 105 \% (frame 954) y \texttt{LS-101} pasa a 1 (frame 959). \\
+\textbf{Consecuencias} & Desbordamiento del depósito, vertido, cavitación o parada de la bomba, pérdida de calidad y riesgo para personas y medio ambiente. La consecuencia no es solo de confidencialidad: afecta a la integridad y a la seguridad del proceso. \\
+\textbf{Demostración} & Con el HMI en modo monitor: \texttt{docker\ compose\ exec\ attacker\ python\ attack\_write.py\ -\/-host\ plc\ -\/-setpoint\ 95\ -\/-pump\ on\ -\/-read}. La ejecución escribe \texttt{HR2\ =\ 95} y \texttt{CO0\ =\ 1}; las lecturas posteriores del HMI muestran el cambio de consigna, la bomba en marcha, la subida del nivel hasta el 105 \% y \texttt{NivelAlto=SI} (frames 284--291, 954 y 959). Restauración posterior con \texttt{-\/-setpoint\ 60\ -\/-pump\ off}. \\
+\textbf{Limitaciones} & El proceso es simulado y no incluye un SIS independiente ni enclavamientos de seguridad. En una instalación real, un SIS o un límite de consigna en el PLC podría reducir el impacto; esa discusión corresponde a las medidas de protección (capítulo 7). \\
+\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0836 Modify Parameter}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0836/ \\
+\end{longtable}
+}
+
+La Figura 7 muestra la escritura que materializa T0836: en el \emph{frame} 284 el atacante (\texttt{172.28.0.66}) envía un \texttt{Write\ Single\ Register} (FC6) con \texttt{Reference\ Number:\ 2} y \texttt{Register\ Value:\ 95}, y el PLC lo acepta sin exigir credenciales; la respuesta del \emph{frame} 286 repite la operación.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 7 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}]{figuras/ws_t0836_fc6.png}}
+\caption{Figura 7 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}
+\end{figure}
+
+La Figura 8 completa la acción con el comando de marcha de la bomba: un \texttt{Write\ Single\ Coil} (FC5) sobre \texttt{Reference\ Number:\ 0} con \texttt{Data:\ ff00}, el valor que codifica \texttt{ON}/1 para la bobina \texttt{P-101}.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 8 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}]{figuras/ws_t0855_fc5.png}}
+\caption{Figura 8 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}
+\end{figure}
+
+La Figura 9 documenta el efecto inmediato de la escritura: en el \emph{frame} 954 la respuesta FC3 del PLC ya devuelve \texttt{HR\ 0\ =\ 1050}, un nivel del 105,0 \% que supera tanto la consigna del 95 \% recién escrita como el 100 \% del depósito, junto con \texttt{HR\ 2\ =\ 95} y \texttt{HR\ 3\ =\ 1450}. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 9 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}]{figuras/ws_t0831_level.png}}
+\caption{Figura 9 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}
+\end{figure}
+
+\subsection{5.6. Ficha T0830 --- Adversary-in-the-Middle}\label{ficha-t0830-adversary-in-the-middle}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{ID / nombre} & T0830 · Adversary-in-the-Middle \\
+\textbf{Táctica} & Collection \\
+\textbf{Descripción} & El adversario se posiciona entre dos o más dispositivos para interceptar, modificar o reenviar el tráfico. En una red industrial sin autenticación mutua, el intermediario puede alterar las respuestas que recibe el operador. \\
+\textbf{Condiciones} & Misma red o segmento que HMI y PLC; capacidad de ARP o DNS spoofing, \emph{rogue gateway} o control de un nodo intermedio; \texttt{ip\_forward} activo; tráfico sin cifrar ni autenticación mutua. \\
+\textbf{Relación con el escenario} & HMI y PLC confían en la red. Un ARP spoofing desde \texttt{172.28.0.66} permitiría hacerse pasar por el PLC ante el HMI y por el HMI ante el PLC, observar todo el diálogo y reescribir respuestas FC3 para que el HMI muestre un nivel normal mientras el depósito se llena (T0832). \\
+\textbf{Evidencias esperadas} & No se generó PCAP en esta entrega. Si se reprodujera: respuestas ARP no solicitadas o duplicadas, cambio de la MAC asociada a \texttt{172.28.0.10} o \texttt{172.28.0.11}, latencia anómala y tráfico que pasa por un \emph{host} no inventariado. En el proceso, discrepancia entre el valor del HMI y el del PLC. \\
+\textbf{Consecuencias} & Manipulación de la vista y del control, comandos falsos, datos falsos al operador, pérdida de integridad y de confidencialidad, y retraso en la respuesta ante una emergencia. \\
+\textbf{Demostración} & No se reprodujo en el laboratorio. Se valoró un montaje con \texttt{arpspoof}/\texttt{bettercap} y \emph{forwarding} en el contenedor \texttt{attacker}, pero no llegó a completarse: la red \emph{bridge} de Docker Desktop aísla o filtra el ARP. Se clasifica como \textbf{ataque técnicamente posible}, no demostrado. \\
+\textbf{Limitaciones} & El resultado depende del entorno de virtualización: en Docker Desktop el ARP no se propaga entre contenedores de la red \emph{bridge}, por lo que la interceptación no se completó. No se afirma una demostración que no se tiene; la técnica se justifica por el protocolo, la arquitectura y las herramientas disponibles, y queda como trabajo futuro sobre máquinas virtuales o un \emph{switch} con SPAN. \\
+\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0830 Adversary-in-the-Middle}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0830/ \\
+\end{longtable}
+}
+
+\subsection{5.7. Cadena de ataque}\label{cadena-de-ataque}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Fase
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Técnica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Acción del atacante
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Evidencia en el laboratorio
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Reconocimiento & T0861 & Sondear Unit IDs y leer HR 0--11 para deducir variables & \texttt{02\_reconocimiento}, frames 300--369 y 398; salida de \texttt{scan\_recon.py} \\
+Recolección & T0842 & Capturar el diálogo HMI--PLC en texto claro & \texttt{01\_baseline}, frames 1--9 \\
+Posicionamiento & T0830 & ARP spoofing o proxy entre HMI y PLC & No reproducido; se documenta como posible \\
+Acción & T0836 / T0855 & Escribir la consigna (FC6) y arrancar la bomba (FC5) & \texttt{03\_escritura\_setpoint}, frames 284--291 \\
+Efecto sobre el control & T0831 & Cambia el proceso & Nivel 105 \% (frame 954), \texttt{LS-101\ =\ 1} (frame 959), \texttt{NivelAlto=SI} \\
+Ocultación & T0832 & Oculta el cambio al operador & No reproducido; exigiría MITM y reescritura de respuestas FC3 \\
+Impacto & --- & Desbordamiento, parada o vertido (consecuencia potencial) & Logs del PLC/HMI y estado del proceso \\
+\end{longtable}
+}
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 10 --- Cadena de ataque (fuente: elaboración propia)}]{figuras/fig_4_cadena_ataque.png}}
+\caption{Figura 10 --- Cadena de ataque (fuente: elaboración propia)}
+\end{figure}
+
+La Figura 10 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
+
+\textbf{Matiz terminológico.} Las fases de la tabla son una simplificación didáctica, no las tácticas oficiales de ATT\&CK. T0861 pertenece a \emph{Collection} y T0842 a \emph{Discovery}, aunque aquí se presenten como ``reconocimiento'' y ``recolección'' en sentido amplio. En las fichas se usa siempre la táctica oficial.
+
+\subsection{5.8. Vulnerabilidad observada, ataque posible y ataque demostrado}\label{vulnerabilidad-observada-ataque-posible-y-ataque-demostrado}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Nivel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ejemplo en este trabajo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cómo se justifica
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Vulnerabilidad observada} & Modbus/TCP no autentica ni cifra; el puerto 502 es accesible desde \texttt{172.28.0.66}; el PLC acepta lecturas y escrituras de cualquier cliente & \texttt{01\_baseline} muestra PDUs sin credenciales y valores en claro; \texttt{02\_reconocimiento} registra las lecturas desde \texttt{172.28.0.66} y \texttt{03\_escritura\_setpoint} las escrituras FC6/FC5 aceptadas \\
+\textbf{Ataque técnicamente posible} & MITM con ARP spoofing para modificar respuestas FC3; \emph{replay} de comandos; DoS con flood al puerto 502 & Se apoya en el protocolo, la arquitectura plana y herramientas conocidas, aunque no se haya reproducido en Docker. Se documentan condiciones y evidencias esperadas \\
+\textbf{Ataque demostrado} & Escritura FC6 de la consigna de 60 \% a 95 \% y FC5 de la bomba desde \texttt{172.28.0.66}, con el nivel por encima del 100 \% & \texttt{03\_escritura\_setpoint}, frames 284--291, 954 y 959; respuesta favorable del PLC; cambio observable en las lecturas del HMI y \texttt{NivelAlto=SI} \\
+\end{longtable}
+}
+
+La distinción es relevante para no atribuir al laboratorio resultados que no se obtuvieron. T0842, T0836 y T0855 se demuestran con captura; T0861 de forma parcial (Unit ID, bloque de direcciones y patrón de lectura, con nombres contrastados); T0831 es la consecuencia observada; T0830 y T0832 quedan como posibles y así se declaran.
+
+\subsection{5.9. Limitaciones}\label{limitaciones}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{T0830 no se reprodujo.} La red \emph{bridge} de Docker Desktop aísla o filtra el ARP, por lo que el \emph{spoofing} no se completó. Se describe como técnicamente posible, con sus condiciones y evidencias esperadas.
+\item
+  \textbf{Punto de captura privilegiado.} La captura en el PLC ve todo el tráfico por construcción; no equivale a la posición de un atacante externo. El \emph{sidecar} del HMI solo ofrece la vista del HMI.
+\item
+  \textbf{Proceso simulado.} No hay PLC físico, red industrial real, requisitos de tiempo real ni SIS independiente; las consecuencias se analizan sobre el modelo, no sobre una planta.
+\item
+  \textbf{Semántica de los tags.} Los nombres \texttt{LT-101}, \texttt{SP-101}, etc. son una interpretación del mapa documentado en \texttt{laboratorio/README.md}. Modbus solo transporta direcciones y valores; por eso T0861 se clasifica como parcial.
+\item
+  \textbf{Versión de ATT\&CK.} El catálogo se consultó el 27/11/2026. T0855 se cita con su correspondencia actual T1692.001; si el profesor exige una única nomenclatura, debe mantenerse la de la versión consultada.
+\end{itemize}
+
+\subsection{5.10. Fuentes consultadas}\label{fuentes-consultadas}
+
+\begin{itemize}
+\tightlist
+\item
+  MITRE ATT\&CK for ICS, \emph{T0842 Network Sniffing}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0842/
+\item
+  MITRE ATT\&CK for ICS, \emph{T0861 Point \& Tag Identification}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0861/
+\item
+  MITRE ATT\&CK for ICS, \emph{T0836 Modify Parameter}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0836/
+\item
+  MITRE ATT\&CK for ICS, \emph{T0830 Adversary-in-the-Middle}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0830/
+\item
+  MITRE ATT\&CK for ICS, \emph{T1692.001 Unauthorized Message: Command Message}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T1692/001/
+\item
+  MITRE ATT\&CK for ICS, \emph{T0831 Manipulation of Control} y \emph{T0832 Manipulation of View}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0831/ y https://attack.mitre.org/techniques/T0832/
+\end{itemize}
+% ===== fin 05_mitre.tex =====
+
+% ===== 06_impacto.tex =====
+\section{6. Análisis del impacto sobre el proceso (4.4 --- 25 \%)}\label{anuxe1lisis-del-impacto-sobre-el-proceso-4.4-25}
+
+\subsection{6.1. Amenaza seleccionada y justificación}\label{amenaza-seleccionada-y-justificaciuxf3n}
+
+La amenaza prioritaria es \textbf{T0836 --- Modify Parameter}: la escritura no autorizada de la consigna de nivel (HR 2) y, como mando de apoyo, el arranque forzado de la bomba (CO 0, FC5 / T0855). Se elige frente a las demás técnicas del capítulo 5 por tres razones:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Es la única demostrada con efecto físico.} T0842 (sniffing) y T0861 (identificación de puntos) afectan a la confidencialidad y preparan el ataque, pero no cambian el proceso. T0830 (MITM) no se reprodujo. T0836 sí modifica el estado del depósito de forma observable.
+\item
+  \textbf{Cierra la cadena de ataque.} El reconocimiento y la escucha solo tienen valor si permiten actuar; la manipulación del parámetro es la acción que convierte el acceso en daño.
+\item
+  \textbf{Su impacto alcanza la seguridad del proceso}, no solo la información: puede provocar el desbordamiento del depósito, con consecuencias para equipos, personas y medio ambiente.
+\end{enumerate}
+
+\subsection{6.2. Narrativa del ataque}\label{narrativa-del-ataque}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Acceso inicial.} El atacante (172.28.0.66) obtiene conectividad a la red \texttt{ics\_net} y alcanza el puerto 502 del PLC. No necesita credenciales: Modbus/TCP no las exige.
+\item
+  \textbf{Reconocimiento.} Con \texttt{scan\_recon.py} sondea el Unit ID 1 y recorre el mapa de registros (T0861), identificando que HR 2 es la consigna y CO 0 la marcha de la bomba.
+\item
+  \textbf{Recolección.} Captura el diálogo HMI--PLC en claro (T0842) y confirma el valor normal de la consigna (60 \%) y el patrón de control.
+\item
+  \textbf{Acción.} Escribe \texttt{HR\ 2\ =\ 95} con FC6 y fuerza \texttt{CO\ 0\ =\ 1} con FC5 (\texttt{attack\_write.py\ -\/-setpoint\ 95\ -\/-pump\ on}). El PLC acepta ambas porque no distingue al atacante del HMI.
+\item
+  \textbf{Efecto.} La bomba se mantiene en marcha y el nivel sube \textasciitilde0,75 \%/s; en torno a minuto y medio alcanza el 90 \% y \texttt{LS-101} pasa a 1. Si el HMI está operando con la consigna manipulada, persigue el 95 \% y no detiene la bomba a tiempo.
+\item
+  \textbf{Consecuencia.} El nivel supera el 100 \% (desbordamiento en el modelo). En una planta real sería vertido, daño a la bomba por funcionamiento fuera de punto, o parada de emergencia.
+\end{enumerate}
+
+\textbf{Evidencia en el laboratorio.} Los pasos 2, 4 y 5 están registrados en las capturas del equipo (detalle en \texttt{evidencias/MANIFEST.md} y en el capítulo 5):
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Evidencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Frames
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2. Reconocimiento & \texttt{02\_reconocimiento\_20261127.pcapng} & 300--369 (lecturas FC3 desde 172.28.0.66) \\
+4. Acción & \texttt{03\_escritura\_setpoint\_20261127.pcapng} & 284/286 (FC6 HR 2 = 95), 288/289 (FC5 CO 0 = 1) \\
+5. Efecto & \texttt{03\_escritura\_setpoint\_20261127.pcapng} & 291 (el HMI ya lee SP = 95), 954 (nivel 105,0 \%), 959 (\texttt{LS-101} = 1) \\
+\end{longtable}
+}
+
+Los registros del PLC y del HMI durante el ataque están en \texttt{\seqsplit{evidencias/logs/plc\_ataque\_20261127.txt}} y \texttt{\seqsplit{hmi\_ataque\_20261127.txt}}.
+
+\textbf{Figura 11.} Escenario de ataque. {[}Fuente: elaboración propia.{]}
+
+\subsection{6.3. Condiciones necesarias}\label{condiciones-necesarias}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Condición
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+¿Se da en el laboratorio?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+¿Se daría en una planta real?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Conectividad al puerto 502 & Sí: el atacante está en \texttt{ics\_net} y alcanza 172.28.0.10:502 & Solo si la red OT no está segmentada o hay un acceso remoto mal protegido \\
+Conocimiento del mapa de registros & Sí: obtenido con \texttt{scan\_recon.py} (T0861) & Sí: por reconocimiento, documentación del fabricante o ingeniería inversa \\
+Ausencia de autenticación/autorización & Sí: Modbus/TCP no las implementa & Frecuente en instalaciones heredadas sin Modbus Security ni cortafuegos de aplicación \\
+Ausencia de SIS o enclavamiento independiente & Sí: el laboratorio no tiene SIS & Variable: una planta bien diseñada tendría un SIS que acotaría el impacto \\
+\end{longtable}
+}
+
+El ataque es viable cuando se cumplen a la vez conectividad y ausencia de control de acceso; las medidas del capítulo 7 atacan precisamente esas dos condiciones.
+
+\subsection{6.4. Consecuencias}\label{consecuencias}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Dimensión
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Efecto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Ejemplo
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Seguridad de las personas & Riesgo por rebose de líquido, salpicadura o reacción & Vertido de producto caliente o corrosivo cerca de operarios \\
+Medio ambiente & Derrame fuera de contención & Vertido a la red de drenaje o al terreno \\
+Disponibilidad & Parada de proceso y limpieza & Horas de producción perdidas tras el desbordamiento \\
+Integridad & El valor del proceso deja de corresponder a la operación legítima & Consigna de 95 \% que ningún operador fijó \\
+Calidad & Producto fuera de especificación & Lote perdido por dilución o contaminación \\
+Equipos & Bomba trabajando fuera de punto; posible cavitación o sobrepresión & Desgaste o avería de \texttt{P-101} \\
+Económico & Coste de limpieza, reparación, producto y parada & Mantenimiento correctivo no planificado \\
+Cumplimiento/reputación & Incidente notificable; incumplimiento ambiental & Sanción o pérdida de confianza del cliente \\
+\end{longtable}
+}
+
+\subsection{6.5. Matriz de riesgo}\label{matriz-de-riesgo}
+
+Escala cualitativa 1--5; R = P × I.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1900}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Escenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Activo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Amenaza
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+P
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+I
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Prioridad
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & Escritura no autorizada de consigna/bomba → desbordamiento & Depósito y bomba \texttt{P-101} & T0836 / T0855 & 4 & 5 & 20 & Alta \\
+S2 & Interceptación y manipulación de la vista del operador & Comunicación HMI--PLC & T0830 / T0832 & 2 & 4 & 8 & Media \\
+S3 & Escucha del tráfico y mapeo de variables & Confidencialidad del proceso & T0842 / T0861 & 5 & 2 & 10 & Media \\
+\end{longtable}
+}
+
+\textbf{Figura 12.} Matriz de riesgo. {[}Fuente: elaboración propia.{]}
+
+\subsection{6.6. Priorización}\label{priorizaciuxf3n}
+
+\textbf{S1 es la prioridad.} Aunque S3 (sniffing + mapeo) es el más probable ---prácticamente seguro en una red sin cifrado---, su impacto es bajo porque solo afecta a la confidencialidad y no altera el proceso. S2 (MITM) tiene impacto alto pero probabilidad menor: exige posicionarse entre HMI y PLC, algo que en este entorno no se logró reproducir. S1 combina \textbf{probabilidad alta} (la escritura se demostró y solo requiere acceso al puerto 502, sin credenciales) con \textbf{impacto máximo} (desbordamiento, con consecuencias físicas, ambientales y de seguridad). Es, además, el escenario que materializa el daño que los otros dos solo preparan. Por eso concentra el riesgo residual que las medidas deben reducir.
+
+\subsection{6.7. Riesgo residual}\label{riesgo-residual}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1100}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Escenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Riesgo inicial
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Medidas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Riesgo residual
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S1 & 20 (Alta) & Segmentación y cortafuegos que limiten el puerto 502 al HMI; lista de control de acceso por IP; límite de consigna y enclavamiento de nivel alto en el PLC; SIS independiente; detección de escrituras desde orígenes no autorizados & 6 (Baja-Media) \\
+\end{longtable}
+}
+
+Con segmentación y un enclavamiento que pare la bomba por nivel alto con lógica independiente, la probabilidad baja (el atacante ya no alcanza el PLC con facilidad) y el impacto se acota (el desbordamiento se evita aunque la escritura llegue). El detalle de las medidas está en el capítulo 7.
+
+\subsection{6.8. Limitaciones}\label{limitaciones-impacto}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Proceso simulado.} El desbordamiento y sus efectos se analizan sobre el modelo \texttt{process\_model.py}, no sobre una instalación real.
+\item
+  \textbf{Sin SIS real.} La evaluación del riesgo residual supone un SIS que en el laboratorio no existe; su eficacia real dependería de su diseño.
+\item
+  \textbf{Escalas cualitativas.} La probabilidad y el impacto se puntúan de forma cualitativa (1--5); no se dispone de datos de frecuencia reales.
+\item
+  \textbf{Un solo escenario desarrollado.} El análisis se centra en S1; S2 y S3 se valoran de forma comparativa pero no se desarrollan con la misma profundidad.
+\end{itemize}
+% ===== fin 06_impacto.tex =====
+
+% ===== 07_deteccion_proteccion.tex =====
+\section{7. Detección y protección}\label{detecciuxf3n-y-protecciuxf3n}
+
+Los capítulos 5 y 6 muestran que el ataque prioritario (S1: escritura de la consigna y de la bomba, T0836/T0855) solo necesita dos condiciones: \textbf{alcanzar el puerto 502 del PLC} y que el PLC \textbf{no distinga a un cliente legítimo de uno no autorizado}. Este capítulo propone, para un despliegue real del escenario, medidas que eliminen o compensen esas dos condiciones, cómo detectar el ataque cuando las medidas fallen y cómo se ha validado la detección con las capturas del laboratorio.
+
+Las medidas siguen el modelo de \textbf{zonas y conductos de IEC 62443-3-2/3-3}. Se citan los requisitos fundamentales (FR) de la norma: FR1 identificación y autenticación, FR2 control de uso, FR3 integridad del sistema, FR4 confidencialidad de los datos, FR5 flujo de datos restringido, FR6 respuesta oportuna a eventos y FR7 disponibilidad de recursos.
+
+\subsection{7.1. Zonas y conductos}\label{zonas-y-conductos}
+
+En el laboratorio todos los nodos comparten la red plana \texttt{ics\_net} (§2.6), y por eso el atacante (\texttt{172.28.0.66}) llega al PLC igual que el HMI. En una planta real, el mismo proceso se dividiría así:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Zona
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Activos
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Función
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+SL-T
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Justificación
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Z0 --- Control & PLC del depósito, instrumentación (\texttt{LT-101}, \texttt{LS-101}\ldots), bomba \texttt{P-101} & Control del proceso & 3 & Una escritura indebida tiene efecto físico (desbordamiento, §6.4) \\
+Z0s --- Seguridad & SIS independiente con su propio sensor de nivel muy alto & Función de seguridad & 3 & Debe actuar aunque Z0 esté comprometida; no comparte red con Z1 \\
+Z1 --- Supervisión & HMI/SCADA, historian & Operación y registro & 2 & Manda sobre Z0; su integridad condiciona la del proceso \\
+Z2 --- Ingeniería & Estación de ingeniería, copias del programa & Mantenimiento y cambios & 2 & Acceso privilegiado, pero temporal y controlado \\
+Z3 --- Corporativa / remota & Red de oficina, VPN de proveedores & Negocio y soporte & 1--2 & Sin necesidad de hablar Modbus con Z0 \\
+\end{longtable}
+}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Conducto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Origen → Destino
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Protocolo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Puerto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Medida
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+C1 & HMI → PLC & Modbus/TCP & 502 & Cortafuegos industrial con DPI Modbus: solo el HMI; FC1--6; solo HR 2--3 y CO 0--1 escribibles; valores en rango \\
+C2 & Historian → PLC & Modbus/TCP & 502 & Solo lectura: FC1--4 \\
+C3 & Ingeniería → PLC & Modbus/TCP / herramienta del fabricante & 502 & Regla temporal, activada bajo petición, desde \emph{jump host} con MFA \\
+C4 & Corporativa → historian & HTTPS & 443 & A través de una DMZ; nada de Corporativa a Z0 \\
+C5 & Remota → Z2 & VPN & 443 & MFA, cuenta nominal, sesión grabada \\
+\end{longtable}
+}
+
+\textbf{Regla base de los conductos:} denegar por defecto y permitir por excepción. Ningún conducto une Z3 con Z0: la red corporativa no necesita, en ningún caso, alcanzar el puerto 502.
+
+\subsection{7.2. Medidas de protección}\label{medidas-de-protecciuxf3n}
+
+Las medidas se ordenan por cuánto reducen el riesgo de S1 (§6.5--6.7).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2200}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1300}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2800}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+ID
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Medida
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+FR
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Mitiga
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Efecto sobre S1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Validación
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+M1 & Segmentación en zonas y cortafuegos industrial entre Z1 y Z0 & FR5 & T0836, T0855, T0842, T0861 & El atacante deja de alcanzar el puerto 502: desaparece la primera condición de §6.3 & Repetir \texttt{attack\_write.py} desde fuera del conducto: la conexión TCP no se establece (PCAP sin respuesta SYN-ACK) \\
+M2 & \emph{Allowlist} de cliente, código de función, dirección y rango (DPI Modbus) & FR5, FR2 & T0836, T0855 & Solo el HMI escribe, y solo en HR 2--3 y CO 0--1; una consigna del 95 \% se descarta & FC6 \texttt{HR2\ =\ 95} desde \texttt{172.28.0.66} y desde el HMI: ambas bloqueadas y registradas \\
+M3 & Límites e interbloqueos en el propio PLC & FR3 & T0836, T0831 & El PLC rechaza consignas fuera de 40--80 \% y para la bomba con \texttt{LS-101\ =\ 1}, sea quien sea el que escriba & Escribir 95 \%: el PLC devuelve excepción \texttt{0x03} (\emph{Illegal Data Value}) y el nivel no supera el 90 \% \\
+M4 & SIS independiente (nivel muy alto → paro de bomba / válvula) & FR7, FR3 & T0831, T0836, T0832 & Acota el impacto: aunque la escritura llegue, el desbordamiento no ocurre & Prueba funcional del SIS: con la consigna manipulada, la bomba para antes del 100 \% \\
+M5 & IDS pasivo con reglas Modbus (puerto espejo en C1) & FR6 & T0836, T0855, T0861, T0830 & No impide el ataque, pero lo detecta en segundos (§7.3) & Validada con las capturas del laboratorio (§7.4) \\
+M6 & Acceso remoto e ingeniería con MFA, \emph{jump host} y mínimo privilegio & FR1, FR2 & Acceso inicial & Cierra la vía más habitual de entrada en incidentes reales (Oldsmar, FrostyGoop: cap. 8) & Intento de sesión sin segundo factor rechazado; registro de sesión \\
+M7 & Cifrado y autenticación del canal (Modbus/TCP Security sobre TLS, puerto 802, o túnel VPN entre zonas) & FR3, FR4, FR1 & T0842, T0830, T0832 & Impide leer el tráfico y suplantar al HMI o al PLC & Captura en C1: PDU ilegible; cliente sin certificado rechazado \\
+M8 & Inventario de activos, \emph{hardening} y no exponer el 502 a Internet & FR1, FR7 & Todas & Reduce la superficie: nada fuera de Z0/Z1 habla Modbus & Escaneo periódico del 502 desde Z3 e Internet sin respuesta \\
+M9 & Copias del programa y de las consignas, plan de respuesta, conservación de PCAP y logs & FR6, FR7 & T0836 y recuperación & Permite restaurar la consigna correcta y reconstruir el incidente & Ejercicio de restauración documentado \\
+\end{longtable}
+}
+
+\textbf{Por qué este orden.} M1 y M2 eliminan la condición de conectividad y la de ausencia de control de acceso. M3 y M4 no dependen de la red: siguen protegiendo el proceso aunque M1 y M2 se salten, por ejemplo desde un HMI comprometido, que M2 sí dejaría escribir. M7 es la solución de fondo, pero muchos PLC heredados no soportan Modbus/TCP Security. Cuando no es viable, se compensa con M1, M2 y M5.
+
+\subsection{7.3. Detección}\label{detecciuxf3n}
+
+Las reglas se derivan de lo que las capturas muestran como normal: un único cliente (\texttt{172.28.0.11}), un ciclo fijo de FC3/FC4/FC2/FC1 cada segundo, ninguna escritura en monitorización y ninguna excepción (\texttt{01\_baseline\_20261127.pcapng}).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1500}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2900}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1300}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Regla
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Fuente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Lógica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Técnica
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Respuesta
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+D1 --- Escritura no autorizada & IDS en C1 & FC5/6/15/16 y origen ≠ HMI & T0836 / T0855 & Alarma crítica al operador; bloqueo en el cortafuegos \\
+D2 --- Valor fuera de rango & IDS o PLC & FC6 a HR 2 con valor fuera de 40--80 \%, o HR 3 \textgreater{} 1800 rpm & T0836 & Alarma y verificación de la consigna en campo \\
+D3 --- Cliente no inventariado & IDS / NetFlow & Cualquier petición Modbus de una IP fuera del inventario & T0861 / T0842 & Investigar el origen \\
+D4 --- Sondeo & IDS & Respuestas de excepción (\texttt{0x02}, \texttt{0x0B}) o lecturas unitarias consecutivas & T0861 & Investigar el origen; correlacionar con D3 \\
+D5 --- Efecto en el proceso & HMI / PLC & \texttt{LS-101\ =\ 1} mientras \texttt{P-101} sigue en marcha & T0831 & Paro de la bomba (o del SIS) y alarma \\
+D6 --- Suplantación ARP & IDS / \emph{switch} & Cambio de la MAC asociada a \texttt{172.28.0.10} u \texttt{172.28.0.11} & T0830 & Alarma; puerto del \emph{switch} bloqueado \\
+D7 --- Vista falseada & Comparador & Nivel leído por el HMI ≠ nivel del SIS o de un indicador local & T0832 & Pasar a operación local \\
+\end{longtable}
+}
+
+D1--D5 se pueden comprobar con las capturas del laboratorio. D6 y D7 se refieren a T0830 y T0832, que no se reprodujeron (§5.6). Se proponen como reglas, pero no se han validado.
+
+En una planta, estas reglas se implementarían en un IDS con analizador Modbus (Zeek o Suricata) o en una sonda OT comercial, alimentados desde un puerto espejo del conducto C1. Las sintaxis concretas dependen de la versión de cada herramienta y no se han probado en este trabajo.
+
+\subsection{7.4. Validación de la detección}\label{validaciuxf3n-de-la-detecciuxf3n}
+
+Para no limitarse a proponer reglas, se programaron D1--D5 en un detector \emph{offline}, \texttt{laboratorio/detect\_modbus.py}. Solo usa la biblioteca estándar de Python y numera los frames igual que Wireshark. Se ejecutó sobre las tres capturas del grupo:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python}\NormalTok{ laboratorio/detect\_modbus.py evidencias/pcaps/}\PreprocessorTok{*}\NormalTok{.pcapng }\AttributeTok{{-}{-}csv}\NormalTok{ evidencias/logs/deteccion\_alertas\_20261201.csv}
+\end{Highlighting}
+\end{Shaded}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Captura
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Alertas
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Frames
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Interpretación
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{01\_baseline\_20261127} & 0 & --- & Sin falsos positivos: el tráfico legítimo del HMI no dispara ninguna regla \\
+\texttt{02\_reconocimiento\_20261127} & 8 & D3: 300 · D4: 302, 307, 309, 311, 313, 315 (\texttt{0x0B}, Unit IDs 0, 2--5 y 247) y 398 (\texttt{0x02}, HR 32) & El sondeo de \texttt{scan\_recon.py} se detecta desde su primera petición \\
+\texttt{03\_escritura\_setpoint\_20261127} & 5 & D3 y D1: 284 (FC6 HR 2) · D2: 284 (\texttt{HR2\ =\ 95}) · D1: 288 (FC5 CO 0) · D5: 765 & La escritura se detecta en la \textbf{primera petición}, 47 s antes del nivel alto \\
+\end{longtable}
+}
+
+Salida completa: \texttt{\seqsplit{evidencias/logs/deteccion\_20261201.txt}} y \texttt{\seqsplit{deteccion\_alertas\_20261201.csv}}.
+
+El resultado más relevante es la diferencia de tiempos en \texttt{03\_escritura\_setpoint}. D1 y D2 saltan en el frame 284 (16:17:16 UTC), en el instante de la escritura. D5, la única regla que mira el proceso, no salta hasta el frame 765 (16:18:03 UTC), cuando \texttt{LS-101} pasa a 1 con el nivel en el 90,6 \%. Una detección basada solo en alarmas de proceso habría llegado 47 s tarde. Con la detección en la red, el operador tiene ese margen para parar la bomba antes del rebose, que en el laboratorio llegó al 105 \% (frame 954).
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Control
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Antes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Después
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Evidencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Estado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+D1--D5 (IDS) & El ataque no genera ninguna alerta & 13 alertas en los PCAP de ataque, 0 en la línea base & \texttt{deteccion\_20261201.txt} & \textbf{Validado} \\
+M2 (\emph{allowlist}) & \texttt{HR2\ =\ 95} aceptado (frame 286) & Petición descartada en el conducto & Regla y log del cortafuegos & Propuesto (sin cortafuegos en el laboratorio) \\
+M3 (límite en PLC) & El PLC acepta 95 \% & Excepción \texttt{0x03} & PCAP & Propuesto: requiere modificar \texttt{plc\_server.py} \\
+M4 (SIS) & Nivel 105 \% (frame 954), 110 \% en el log del PLC & Paro antes del 100 \% & Log del SIS & Propuesto \\
+\end{longtable}
+}
+
+\textbf{Limitaciones de la validación.} El detector analiza capturas ya grabadas: demuestra que las reglas distinguen el ataque del tráfico normal, pero no mide el rendimiento en tiempo real. El rango de 40--80 \% para la consigna es un supuesto de operación que el grupo ha fijado para este trabajo; en una planta lo daría el proceso. Por último, D1 confía en la IP de origen, así que un atacante que suplante al HMI (T0830) la evitaría. Por eso D2 y D5, que no dependen del origen, son complementarias.
+
+\subsection{7.5. Riesgo residual y recomendaciones}\label{riesgo-residual-y-recomendaciones}
+
+Con M1--M5 aplicadas, el riesgo de S1 baja de 20 a 6 (§6.7). La probabilidad cae porque el atacante ya no alcanza el PLC ni puede escribir fuera de rango. El impacto queda acotado porque el SIS evita el desbordamiento aunque la escritura llegue. Queda abierto, sobre todo, el riesgo de un \textbf{HMI o una estación de ingeniería comprometidos}: son clientes autorizados y M2 no los frena. Contra ese caso protegen M3, M4, M6 y la detección por valor (D2) y por efecto (D5).
+
+Recomendaciones, por prioridad:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{No exponer nunca el puerto 502 fuera de la zona de control.} Es la condición que hizo posibles FrostyGoop y el ataque del laboratorio.
+\item
+  \textbf{Segmentar y filtrar el conducto HMI--PLC} con una \emph{allowlist} de cliente, función, dirección y rango (M1, M2).
+\item
+  \textbf{Poner límites en el PLC y un SIS independiente} (M3, M4), para que la seguridad del proceso no dependa de la red.
+\item
+  \textbf{Monitorizar las escrituras Modbus} con reglas como D1--D5, que se han validado con las capturas.
+\item
+  \textbf{Proteger el acceso remoto y de ingeniería} con MFA y \emph{jump host} (M6). Cifrar con Modbus/TCP Security o VPN donde el equipo lo admita (M7).
+\item
+  \textbf{Probar periódicamente las medidas} repitiendo los ataques del laboratorio (\texttt{scan\_recon.py}, \texttt{attack\_write.py}) y comprobando que se bloquean y se detectan.
+\end{enumerate}
+% ===== fin 07_deteccion_proteccion.tex =====
+
+% ===== 08_incidente_real.tex =====
+\section{8. Actividad voluntaria: incidente real --- FrostyGoop (Lviv, 2024)}\label{actividad-voluntaria-incidente-real-frostygoop-lviv-2024}
+
+\subsection{8.1. Contexto y cronología}\label{contexto-y-cronologuxeda}
+
+Lvivteploenergo es la empresa municipal de calefacción urbana de Lviv (Ucrania) y da servicio a más de 600 edificios de viviendas. Sus sistemas sufrieron un ciberataque el \textbf{22--23 de enero de 2024}. En abril, Dragos encontró el malware, al que llamó FrostyGoop. En julio de 2024, tras saber por las autoridades ucranianas que se había usado en Lviv, publicó su análisis. Es el incidente documentado más cercano a este trabajo: \textbf{mismo protocolo (Modbus/TCP, puerto 502) y misma técnica (T0836)}.
+
+\subsection{8.2. Vector, acción y consecuencias}\label{vector-acciuxf3n-y-consecuencias}
+
+Según Dragos y MITRE, el atacante entró probablemente por un \textbf{router expuesto a Internet} y abrió túneles L2TP hacia direcciones de Moscú. La red \textbf{no estaba segmentada}. FrostyGoop, un ejecutable en Go para Windows, \textbf{lee y escribe \emph{holding registers}} con las direcciones y valores que le da un fichero JSON. Con esas escrituras, los controladores ENCO pasaron a dar medidas erróneas y a funcionar mal; además, se rebajó el firmware de algunos equipos. Resultado: más de 600 edificios \textbf{casi 48 horas sin calefacción} con temperaturas bajo cero, sin daños físicos documentados.
+
+\subsection{8.3. Relación con el escenario}\label{relaciuxf3n-con-el-escenario}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\RaggedRight\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\RaggedRight
+Aspecto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+FrostyGoop
+\end{minipage} & \begin{minipage}[b]{\linewidth}\RaggedRight
+Laboratorio
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Acción & Escritura de \emph{holding registers} (T0836) & FC6 sobre HR 2, la consigna (T0836) \\
+Condición & Red sin segmentar; Modbus sin autenticación & Red plana \texttt{ics\_net}; Modbus sin autenticación \\
+Efecto & Control erróneo y pérdida del servicio & Nivel al 105 \%, desbordamiento simulado \\
+Diferencia & Acceso remoto real, persistencia & Atacante ya dentro; sin persistencia \\
+\end{longtable}
+}
+
+El caso confirma lo que muestra el ataque S1 (§6.3): para causar un impacto real basta con \textbf{alcanzar el puerto 502 cuando no hay control de acceso}, sin explotar ningún fallo del equipo. Los detalles sobre ENCO proceden de Dragos y han sido discutidos por otros analistas, por lo que se presentan como atribuidos a esa fuente.
+
+\subsection{8.4. Lecciones}\label{lecciones}
+
+No exponer Modbus ni los routers de gestión a Internet (M8); segmentar y filtrar el conducto hacia los controladores (M1, M2); monitorizar las escrituras Modbus (D1, D2); proteger el acceso remoto con MFA (M6).
+
+\textbf{Fuentes:} Dragos, \emph{FrostyGoop ICS Malware Intel Brief} (2024); MITRE ATT\&CK, S1165 y C0041; Palo Alto Unit 42 (2024); SANS (2024). Referencias completas en el capítulo 10 {[}12, 16--18{]}.
+% ===== fin 08_incidente_real.tex =====
+
+% ===== 09_conclusiones.tex =====
+\section{9. Conclusiones}\label{conclusiones}
+
+\subsection{9.1. Qué se ha demostrado}\label{quuxe9-se-ha-demostrado}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Modbus/TCP no protege la comunicación.} La línea base (\texttt{\seqsplit{01\_baseline\_20261127.pcapng}}) muestra el ciclo completo de lecturas del HMI con todos los valores del proceso en claro. Ningún campo identifica ni autentica al cliente, y no hay cifrado ni código de integridad.
+\item
+  \textbf{Cualquier equipo con acceso al puerto 502 puede descubrir el proceso.} Sin credenciales ni documentación, \texttt{scan\_recon.py} identificó el Unit ID activo, el bloque de direcciones válido y el significado probable de cada registro (\texttt{02\_reconocimiento}, frames 300--398; T0861).
+\item
+  \textbf{Cualquier equipo con acceso al puerto 502 puede cambiar el proceso.} Desde \texttt{172.28.0.66}, el atacante subió la consigna de nivel del 60 \% al 95 \% (FC6, frame 284) y arrancó la bomba (FC5, frame 288). El PLC aceptó ambas órdenes como si vinieran del HMI. El nivel superó el 90 \% de alarma (frame 765) y llegó al 105 \% (frame 954): el desbordamiento quedó demostrado en el modelo (T0836, T0855, T0831).
+\item
+  \textbf{La amenaza prioritaria es la escritura no autorizada de parámetros (S1).} Es la única con efecto físico demostrado, cierra la cadena de ataque y combina probabilidad alta con impacto máximo (R = 20 de 25).
+\item
+  \textbf{El ataque es detectable, y antes de que llegue al proceso.} Las reglas de detección propuestas, ejecutadas sobre las tres capturas, no dieron ningún falso positivo en la línea base. Detectaron el reconocimiento desde su primera petición y la escritura en el mismo frame en que se produjo, 47 s antes de que saltara la alarma de nivel alto.
+\end{enumerate}
+
+\subsection{9.2. Qué no se ha podido demostrar}\label{quuxe9-no-se-ha-podido-demostrar}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Adversary-in-the-Middle (T0830) y manipulación de la vista (T0832).} La red \emph{bridge} de Docker no permitió completar el ARP spoofing. Se justifican como técnicamente posibles por el protocolo y la arquitectura, con sus condiciones y evidencias esperadas, pero no se presentan como demostradas.
+\item
+  \textbf{La eficacia de las medidas de protección.} Solo se validó la detección. La \emph{allowlist}, los límites en el PLC y el SIS se proponen junto con el modo de validarlos, pero no se han implementado.
+\item
+  \textbf{El impacto real.} El desbordamiento se observa en un modelo simulado sin SIS. En una planta real, sus consecuencias dependerían del diseño de las capas de seguridad.
+\end{itemize}
+
+\subsection{9.3. Medidas prioritarias}\label{medidas-prioritarias}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  No exponer nunca el puerto 502 fuera de la zona de control, y segmentar la red OT en zonas y conductos.
+\item
+  Filtrar el conducto HMI--PLC por cliente, función, dirección y rango de valores.
+\item
+  Poner límites de consigna e interbloqueos en el PLC y un SIS independiente, para que la seguridad del proceso no dependa de la red.
+\item
+  Monitorizar las escrituras Modbus con reglas como las validadas en el capítulo 7.
+\item
+  Proteger el acceso remoto y de ingeniería con MFA.
+\end{enumerate}
+
+\subsection{9.4. Lección principal}\label{lecciuxf3n-principal}
+
+El ataque no necesitó explotar ningún fallo del PLC: bastó con usar el protocolo tal como está diseñado. El caso FrostyGoop (capítulo 8) lo confirma fuera del laboratorio. En Modbus/TCP, \textbf{estar en la red equivale a tener permiso para mandar}. Por eso la seguridad tiene que venir de lo que rodea al protocolo: segmentación, filtrado, límites en el controlador, un SIS independiente y monitorización.
+
+\subsection{9.5. Trabajo futuro}\label{trabajo-futuro}
+
+\begin{itemize}
+\tightlist
+\item
+  Reproducir T0830/T0832 sobre máquinas virtuales o un \emph{switch} con puerto espejo, con un proxy que reescriba las respuestas FC3.
+\item
+  Implementar M2 (cortafuegos con \emph{allowlist} Modbus) y M3 (límites en \texttt{plc\_server.py}), y repetir \texttt{attack\_write.py} para validar el bloqueo con un PCAP de antes y después.
+\item
+  Llevar las reglas D1--D5 a un IDS real (Zeek o Suricata) en tiempo real y medir su tasa de falsos positivos con el HMI en modo operación.
+\item
+  Probar Modbus/TCP Security (TLS) y comparar la captura resultante con la línea base.
+\item
+  Analizar la denegación de servicio (T0814) y su efecto sobre la disponibilidad del lazo.
+\end{itemize}
+% ===== fin 09_conclusiones.tex =====
+
+% ===== 10_referencias.tex =====
+\section{10. Referencias}\label{referencias}
+
+Las URL se consultaron entre el 27/11/2026 y el 01/12/2026.
+
+\textbf{Protocolo y herramientas}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Modbus Organization (2012). \emph{MODBUS Application Protocol Specification V1.1b3}. \url{https://modbus.org/modbus-specifications}
+\item
+  Modbus Organization (2006). \emph{MODBUS Messaging on TCP/IP Implementation Guide V1.0b}. \url{https://modbus.org/modbus-specifications}
+\item
+  Modbus Organization (2021). \emph{MODBUS/TCP Security Protocol Specification v36} (TLS, puerto 802). \url{https://www.modbus.org/docs/MB-TCP-Security-v36_2021-07-30.pdf}
+\item
+  PyModbus 3.7.4. \emph{Documentation}. \url{https://pymodbus.readthedocs.io/}
+\item
+  Wireshark Foundation. \emph{Wireshark User's Guide}. \url{https://www.wireshark.org/docs/}
+\end{enumerate}
+
+\textbf{MITRE ATT\&CK for ICS}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{5}
+\tightlist
+\item
+  MITRE. \emph{T0842 Network Sniffing}. \url{https://attack.mitre.org/techniques/T0842/}
+\item
+  MITRE. \emph{T0861 Point \& Tag Identification}. \url{https://attack.mitre.org/techniques/T0861/}
+\item
+  MITRE. \emph{T0836 Modify Parameter}. \url{https://attack.mitre.org/techniques/T0836/}
+\item
+  MITRE. \emph{T0830 Adversary-in-the-Middle}. \url{https://attack.mitre.org/techniques/T0830/}
+\item
+  MITRE. \emph{T1692.001 Unauthorized Message: Command Message} (antes T0855). \url{https://attack.mitre.org/techniques/T1692/001/}
+\item
+  MITRE. \emph{T0831 Manipulation of Control} y \emph{T0832 Manipulation of View}. \url{https://attack.mitre.org/techniques/T0831/} · \url{https://attack.mitre.org/techniques/T0832/}
+\item
+  MITRE. \emph{S1165 FrostyGoop} y \emph{C0041 FrostyGoop Incident}. \url{https://attack.mitre.org/software/S1165/} · \url{https://attack.mitre.org/campaigns/C0041/}
+\end{enumerate}
+
+\textbf{Normas y guías de protección}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{12}
+\tightlist
+\item
+  IEC. \emph{IEC 62443-3-2: Security risk assessment for system design} (zonas y conductos).
+\item
+  IEC. \emph{IEC 62443-3-3: System security requirements and security levels} (requisitos fundamentales FR1--FR7).
+\item
+  NIST. \emph{SP 800-82 Rev.~3: Guide to Operational Technology (OT) Security} (2023). \url{https://doi.org/10.6028/NIST.SP.800-82r3}
+\end{enumerate}
+
+\textbf{Incidente real}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{15}
+\tightlist
+\item
+  Dragos (2024). \emph{FrostyGoop ICS Malware Intel Brief}. \url{https://hub.dragos.com/hubfs/Reports/Dragos-FrostyGoop-ICS-Malware-Intel-Brief-0724_.pdf}
+\item
+  Palo Alto Networks Unit 42 (2024). Análisis técnico del malware FrostyGoop. \url{https://unit42.paloaltonetworks.com/frostygoop-malware-analysis/}
+\item
+  SANS Institute (2024). Análisis de FrostyGoop y controles ICS recomendados. \url{https://www.sans.org/blog/whats-the-scoop-on-frostygoop-the-latest-ics-malware-and-ics-controls-considerations/}
+\end{enumerate}
+% ===== fin 10_referencias.tex =====
+
+% ===== 11_anexos.tex =====
+\section{Anexos}\label{anexos}
+
+\subsection{\texorpdfstring{Anexo A --- \texttt{compose.yml}}{Anexo A --- compose.yml}}\label{anexo-a-compose.yml}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{[}\AttributeTok{ }\KeywordTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Anexo B --- Scripts}\label{anexo-b-scripts}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{[ ]}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Anexo C --- PCAP y frames}\label{anexo-c-pcap-y-frames}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Archivo & Descripción & Frames clave & SHA-256 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+{[}01\_baseline.pcapng{]} & {[} {]} & {[} {]} & {[} {]} \\
+{[}03\_escritura.pcapng{]} & {[} {]} & {[} {]} & {[} {]} \\
+\end{longtable}
+}
+
+\subsection{Anexo D --- Tablas auxiliares}\label{anexo-d-tablas-auxiliares}
+
+{[}Tablas de participantes, operaciones, variables, mecanismos, técnicas, riesgo y controles.{]}
+% ===== fin 11_anexos.tex =====
+
+
+\end{document}

@@ -54,6 +54,25 @@ xelatex -interaction=nonstopmode -output-directory ..\build main.tex
 
 La salida es `informe/build/Memoria_Grupo_CBI.pdf`.
 
+## Documento único para entrega
+
+`Memoria_Grupo_CBI.tex` contiene el preámbulo y los 12 capítulos en un solo
+archivo, sin `\input`. Se compila igual y produce el mismo PDF de 36 páginas:
+
+```powershell
+cd informe\latex
+xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
+xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
+```
+
+El ZIP `informe/build/Memoria_Grupo_CBI_latex.zip` incluye ese `.tex` y la
+carpeta `figuras/`, y compila sin depender de la estructura del repositorio
+(`\graphicspath` admite `../figuras/` y `./figuras/`).
+
+La fuente para **editar** sigue siendo la dividida (`main.tex` + `NN_*.tex`).
+Si se cambian los capítulos, hay que volver a generar el documento único
+inlineando los `\input` de `main.tex`.
+
 ## Regenerar los `.tex` desde los Markdown (legado)
 
 Solo si se recupera contenido de los `.md` antiguos:

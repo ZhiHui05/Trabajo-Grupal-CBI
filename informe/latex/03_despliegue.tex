@@ -3,51 +3,138 @@
 \subsection{3.1. Herramientas y versiones}\label{herramientas-y-versiones}
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}lll@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
 \toprule\noalign{}
 Herramienta & Versión & Uso \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Docker/Podman & {[} {]} & {[}Contenedores{]} \\
-Python & {[}3.12{]} & {[}Scripts{]} \\
-PyModbus & {[}3.7.4{]} & {[}PLC/HMI{]} \\
-Wireshark & {[}4.x{]} & {[}Análisis{]} \\
-tcpdump & {[}4.99+{]} & {[}Captura{]} \\
-{[}Opcional{]} & {[} {]} & {[} {]} \\
+Docker Desktop / Engine / Compose & 4.100.1 / 29.9.3 / v5.7.1 & Contenedores: construcción y orquestación (Windows 11 Pro) \\
+Python & 3.12.16 & Scripts del PLC, del HMI y de las herramientas de ataque \\
+PyModbus & 3.7.4 & Servidor Modbus/TCP del PLC y cliente del HMI \\
+Wireshark & 4.6.10 & Análisis de las capturas PCAP con filtros Modbus/TCP \\
+tcpdump & 4.99.5 & Captura de tráfico dentro de los contenedores \texttt{plc} y \texttt{capture} \\
 \end{longtable}
 }
 
 \subsection{3.2. Topología y direccionamiento}\label{topologuxeda-y-direccionamiento}
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}llll@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{8.6cm}@{}}
 \toprule\noalign{}
 Host & IP & Puerto & Función \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-PLC & 172.28.0.10 & 502/TCP & {[} {]} \\
-HMI & 172.28.0.11 & Efímero & {[} {]} \\
-Captura & Comparte HMI & --- & {[} {]} \\
-Atacante & 172.28.0.66 & Efímero & {[} {]} \\
+PLC & 172.28.0.10 & 502/TCP & Servidor Modbus/TCP; mantiene el modelo del proceso y atiende peticiones FC1--FC6 sobre bobinas y registros. \\
+HMI & 172.28.0.11 & Efímero & Cliente Modbus/TCP en modo monitor; lee FC3, FC4, FC2 y FC1 cada 1 s y muestra el estado del proceso. \\
+Captura & Comparte HMI & --- & Sidecar con \texttt{network\_mode:\ service:hmi}; registra la vista del HMI (peticiones y respuestas), no el tráfico del atacante. \\
+Atacante & 172.28.0.66 & Efímero & Estación de ataque; ejecuta reconocimiento, lectura y escritura no autorizadas y pruebas de red. \\
 \end{longtable}
 }
 
-\textbf{Figura 2.} Topología de red. {[}Fuente: elaboración propia.{]}
+Las direcciones MAC observadas (PLC \texttt{8a:67:35:f8:e1:a6}, HMI \texttt{ca:ab:d9:34:89:cb} y atacante \texttt{9e:67:55:11:f3:28}) corresponden a interfaces \texttt{veth} creadas por Docker; cambian cada vez que se recrean los contenedores, por lo que no deben usarse como identificadores estables. Los contenedores se denominan \texttt{cbi-plc}, \texttt{cbi-hmi}, \texttt{cbi-capture} y \texttt{cbi-attacker}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/fig_2_topologia.png}
+\caption{Figura 2 --- Topología de red del laboratorio (fuente: elaboración propia).}
+\end{figure}
 
 \subsection{3.3. Configuración del entorno}\label{configuraciuxf3n-del-entorno}
 
-{[}Explica el \texttt{compose.yml}: servicios, red, volúmenes, healthcheck, capacidades. Incluye el archivo completo en el anexo y aquí solo los fragmentos relevantes.{]}
+El entorno se define en un único \texttt{compose.yml} del proyecto \texttt{cbi-modbus-lab}. Declara cuatro servicios construidos sobre la misma imagen \texttt{python:3.12-slim} con PyModbus 3.7.4: \texttt{plc} (servidor Modbus/TCP), \texttt{hmi} (cliente en modo monitor que lee FC3, FC4, FC2 y FC1 cada segundo), \texttt{capture} (sidecar de captura) y \texttt{attacker} (estación de ataque). Todos comparten la red bridge \texttt{ics\_net}, con subred 172.28.0.0/24 e IP fijas (172.28.0.10, 172.28.0.11 y 172.28.0.66), lo que hace reproducible el direccionamiento. El HMI depende de que el PLC esté \texttt{healthy}: el healthcheck abre una conexión TCP a 127.0.0.1:502 cada 5 s, con 3 s de tiempo de espera y 20 reintentos. \texttt{capture} usa \texttt{network\_mode:\ "service:hmi"} para compartir el espacio de red del HMI y monta \texttt{./captures:/captures}; por ello ve la vista del HMI y no el tráfico generado por el atacante.
 
-\begin{Shaded}
-\begin{Highlighting}[]
-\CommentTok{\# Fragmento relevante del compose.yml}
-\KeywordTok{[}\AttributeTok{ }\KeywordTok{]}
-\end{Highlighting}
-\end{Shaded}
+Las capacidades se limitan a lo imprescindible: \texttt{NET\_RAW} en \texttt{plc} y \texttt{capture} para ejecutar tcpdump, y \texttt{NET\_ADMIN}/\texttt{NET\_RAW} en \texttt{attacker} para las pruebas de red y una eventual suplantación ARP. El volumen \texttt{./:/app} monta el código del host en \texttt{plc}, \texttt{hmi} y \texttt{attacker}, de modo que los cambios en los scripts no obligan a reconstruir la imagen; como contrapartida, el atacante también ve los scripts del host, por lo que \texttt{scan\_recon.py} solo se incluye en el montaje único. El reenvío IP del atacante (\texttt{net.ipv4.ip\_forward}) queda comentado porque Docker Desktop no permite ese \texttt{sysctl} en todos los casos. El archivo completo se reproduce en el Anexo~A; a continuación se muestra un extracto con las claves del despliegue (se omiten las líneas \texttt{restart}, repetidas en todos los servicios).
+
+{\footnotesize
+\begin{verbatim}
+name: cbi-modbus-lab
+
+services:
+  plc:
+    build: .
+    container_name: cbi-plc
+    working_dir: /app
+    command: python plc_server.py
+    volumes:
+      - ./:/app
+    networks:
+      ics_net:
+        ipv4_address: 172.28.0.10
+    cap_add:
+      - NET_RAW
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; s=socket.create_connection(('127.0.0.1',502),2); s.close()",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  hmi:
+    build: .
+    container_name: cbi-hmi
+    working_dir: /app
+    command: python hmi_client.py --host plc
+    volumes:
+      - ./:/app
+    depends_on:
+      plc:
+        condition: service_healthy
+    networks:
+      ics_net:
+        ipv4_address: 172.28.0.11
+
+  # Comparte el namespace de red del HMI: ve todo el tráfico Modbus/TCP del HMI
+  # (peticiones y respuestas). Equivale a un puerto espejo/SPAN o a un HMI comprometido.
+  capture:
+    build: .
+    container_name: cbi-capture
+    working_dir: /app
+    command: sleep infinity
+    volumes:
+      - ./:/app
+      - ./captures:/captures
+    depends_on:
+      - hmi
+    network_mode: "service:hmi"
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+
+  attacker:
+    build: .
+    container_name: cbi-attacker
+    working_dir: /app
+    command: sleep infinity
+    volumes:
+      - ./:/app
+    depends_on:
+      plc:
+        condition: service_healthy
+    networks:
+      ics_net:
+        ipv4_address: 172.28.0.66
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+networks:
+  ics_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+\end{verbatim}
+}
 
 \subsection{3.4. Procedimiento de despliegue}\label{procedimiento-de-despliegue}
 
@@ -55,43 +142,66 @@ Atacante & 172.28.0.66 & Efímero & {[} {]} \\
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  {[}Clonar el repositorio.{]}
+  Situarse en el directorio del laboratorio: \texttt{cd\ laboratorio}.
 \item
-  {[}Ejecutar \texttt{docker\ compose\ up\ -d\ -\/-build}.{]}
+  Construir las imágenes y levantar los servicios en segundo plano: \texttt{docker\ compose\ up\ -d\ -\/-build}.
 \item
-  {[}Comprobar \texttt{docker\ compose\ ps}.{]}
+  Comprobar el estado de los contenedores y esperar a que \texttt{plc} y \texttt{hmi} figuren como \texttt{healthy}: \texttt{docker\ compose\ ps}.
 \item
-  {[}Revisar logs del PLC y del HMI.{]}
+  Revisar los logs del PLC y del HMI: \texttt{docker\ compose\ logs\ -f\ plc} y, en otra terminal, \texttt{docker\ compose\ logs\ -f\ hmi}.
 \item
-  {[}Verificar conectividad y captura.{]}
+  Verificar que el servidor Modbus/TCP acepta conexiones dentro del contenedor:
+
+{\footnotesize
+\begin{verbatim}
+docker compose exec plc python -c "import socket; \
+s=socket.create_connection(('127.0.0.1',502),2); s.close()"
+\end{verbatim}
+}
+
+\item
+  Para capturar tráfico, ejecutar tcpdump dentro del PLC (el sidecar \texttt{capture} no ve al atacante):
+
+{\footnotesize
+\begin{verbatim}
+docker compose exec plc tcpdump -i eth0 -w /app/captures/evidencia.pcapng
+\end{verbatim}
+}
 \end{enumerate}
 
 \subsection{3.5. Problemas encontrados y soluciones}\label{problemas-encontrados-y-soluciones}
 
 {\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}lll@{}}
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{5.9cm}@{}}
 \toprule\noalign{}
 Problema & Causa & Solución \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-{[} {]} & {[} {]} & {[} {]} \\
+\texttt{ModuleNotFoundError:\ process\_model} al arrancar el PLC & \texttt{plc\_server.py} importaba el módulo como si estuviera en la raíz del proyecto & Cambiar el import a \texttt{from\ plc.process\_model\ import\ Process} y reconstruir la imagen \\
+\texttt{dependency\ failed\ to\ start:\ container\ cbi-plc\ is\ unhealthy} & El PLC aún arrancaba o se reiniciaba cuando el HMI evaluó la condición \texttt{service\_healthy} & Esperar a que el healthcheck se estabilice, revisar \texttt{docker\ compose\ logs\ plc} y reconstruir \\
+El sidecar \texttt{capture} no ve el tráfico del atacante & Comparte el espacio de red del HMI, por lo que solo observa la vista de este & Capturar en el PLC con \texttt{docker\ compose\ exec\ plc\ tcpdump\ ...} \\
+ARP spoofing (T0830) no reproducible & La red bridge de Docker no reenvía ARP entre contenedores como una LAN real & Se documenta como técnicamente posible con \texttt{NET\_ADMIN}; no se incluye captura \\
+Conflicto de puertos o de subred al arrancar ambos montajes & El compose único y el modular usan la misma red 172.28.0.0/24 y los mismos puertos & Detener un modo con \texttt{docker\ compose\ down} antes de arrancar el otro \\
+\texttt{docker} no se reconoce en una terminal abierta antes de instalar Docker & La variable PATH de esa sesión no se había actualizado & Reabrir la terminal o refrescar el PATH \\
 \end{longtable}
 }
 
 \subsection{3.6. Reproducibilidad}\label{reproducibilidad}
 
+El despliegue se ha repetido desde una copia limpia del repositorio: la imagen parte de \texttt{python:3.12-slim} y fija \texttt{pymodbus==3.7.4}, los comandos de la Sección~3.4 están documentados y no se emplean rutas absolutas. Las capturas de ejemplo se conservan en \texttt{evidencias/pcaps/}: \texttt{01\_baseline\_20261127.pcapng} (460 paquetes, 45 s, solo monitor), \texttt{01b\_baseline\_operacion\_20261127.pcapng} (1330 paquetes, 78 s, monitor con \texttt{--operate}), \texttt{02\_reconocimiento\_20261127.pcapng} (482 paquetes, 39 s) y \texttt{03\_escritura\_setpoint\_20261127.pcapng} (962 paquetes, 92 s).
+
 \begin{itemize}
 \tightlist
-\item[$\square$]
+\item[$\blacksquare$]
   Versiones fijadas.
-\item[$\square$]
+\item[$\blacksquare$]
   Comandos documentados.
-\item[$\square$]
+\item[$\blacksquare$]
   Sin rutas absolutas.
-\item[$\square$]
+\item[$\blacksquare$]
   Prueba desde una copia limpia.
-\item[$\square$]
+\item[$\blacksquare$]
   PCAP de ejemplo incluido.
 \end{itemize}

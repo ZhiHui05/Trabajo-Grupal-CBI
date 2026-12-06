@@ -173,7 +173,7 @@ arranca el PLC, espera a que esté `healthy`, y arranca HMI, captura y atacante.
 
 ```bash
 docker inspect --format '{{.State.Health.Status}}' cbi-plc
-docker ps --filter "name=cbi-"
+docker ps --filter "name=cbi-" --format "{{.Names}}\t{{.Status}}"
 ```
 
 **Salida esperada** (ejemplo real del 06/12/2026):
@@ -183,10 +183,17 @@ $ docker inspect --format '{{.State.Health.Status}}' cbi-plc
 healthy
 ```
 
-En `docker ps` deben aparecer los cuatro contenedores `cbi-plc`, `cbi-hmi`,
-`cbi-capture` y `cbi-attacker`. La columna de tiempo (`Up 4 minutes`, `Up 2
-hours`…) cambia con cada arranque; no se reproduce aquí la tabla del modular
-porque la capturada corresponde al compose único.
+```text
+$ docker ps --filter "name=cbi-" --format "{{.Names}}\t{{.Status}}"
+cbi-attacker	Up 55 seconds
+cbi-capture	Up 57 seconds
+cbi-hmi	Up About a minute
+cbi-plc	Up About a minute (healthy)
+```
+
+Los tiempos (`Up 55 seconds`, `Up 2 minutes`…) cambian con cada arranque. En el
+modular, el PLC publica además `127.0.0.1:15002->15002/tcp` para la captura en
+directo con Wireshark.
 
 ```bash
 docker compose -f plc/compose.yml logs -f plc
@@ -666,6 +673,7 @@ Compress-Archive -Path "$stage\*" -DestinationPath informe\build\Memoria_Grupo_C
 | `docker: command not found` en PowerShell | Terminal abierta antes de instalar Docker | Reabre la terminal o añade `C:\Program Files\Docker\Docker\resources\bin` al `PATH`. |
 | `dependency failed to start: container cbi-plc is unhealthy` | El PLC aún arranca o falló un import | `docker compose logs plc`; corrige y `docker compose up -d --build`. |
 | PLC en `Restarting` con `ModuleNotFoundError` | El volumen `./:/app` no incluye `plc/` o el import no coincide | Comprueba que `plc_server.py` usa `from plc.process_model import Process` y que el montaje `./:/app` contiene `plc/`; usa `--build` solo si la imagen estaba desactualizada. |
+| `Error response from daemon: network cbi-modbus-ics not found` al ejecutar `lab.ps1 up` | El script antiguo aborta por `ErrorActionPreference = Stop` al comprobar si la red existe | Actualiza `lab.ps1` (ya corregido) o crea la red a mano: `docker network create --driver bridge --subnet 172.28.0.0/24 cbi-modbus-ics`. |
 | `port is already allocated` o `Address already in use` | El otro modo sigue arrancado o el 15002 está ocupado | Para el otro modo (`docker compose down` o `.\lab.ps1 down`) o cambia `WIRESHARK_STREAM_PORT`. |
 | `tcpdump: permission denied` | Faltan capacidades | Captura en `plc` (compose único) o `capture` (modular); ambos tienen `NET_RAW`. |
 | No aparece tráfico en el PCAP | Interfaz incorrecta o filtro muy estricto | En el compose único, `docker compose exec plc ip addr`; en modular, `docker compose -f plc/compose.yml exec plc ip addr` (la imagen modular puede no incluir `ip`). Usa `eth0` y `tcp port 502`. |

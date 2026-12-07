@@ -49,9 +49,9 @@ Las capturas citadas en este capítulo se realizaron el 27/11/2026 y los nombres
 | **Limitaciones** | La captura en el PLC es un punto de observación privilegiado, no la posición de un atacante externo. En una red *bridge* de Docker el tráfico *unicast* no se difunde a todos los contenedores; para afirmar *sniffing* externo habría que demostrarlo con ARP spoofing, un proxy o un puerto espejo, y eso se trata en T0830. |
 | **Fuente** | MITRE ATT&CK for ICS, *T0842 Network Sniffing*, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0842/ |
 
-La Figura 4 muestra la respuesta FC3 del PLC en el *frame* 2 de la línea base tal como la ve cualquier observador del segmento: los cuatro *holding registers* que lee el HMI viajan en claro y sin autenticación, de modo que un tercero con acceso al tráfico obtiene el nivel (`HR 0 = 0`, es decir, 0,0 %), la temperatura (`HR 1 = 313`, 31,3 °C), la consigna (`HR 2 = 60`, 60 %) y la velocidad (`HR 3 = 1450`, 1450 rpm) sin más herramienta que un analizador de protocolos.
+La Figura 8 muestra la respuesta FC3 del PLC en el *frame* 2 de la línea base tal como la ve cualquier observador del segmento: los cuatro *holding registers* que lee el HMI viajan en claro y sin autenticación, de modo que un tercero con acceso al tráfico obtiene el nivel (`HR 0 = 0`, es decir, 0,0 %), la temperatura (`HR 1 = 313`, 31,3 °C), la consigna (`HR 2 = 60`, 60 %) y la velocidad (`HR 3 = 1450`, 1450 rpm) sin más herramienta que un analizador de protocolos.
 
-![Figura 4 — Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)](figuras/ws_t0842_baseline.png)
+![Figura 8 — Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)](figuras/ws_t0842_baseline.png)
 
 ## 5.4. Ficha T0861 — Point & Tag Identification
 
@@ -88,13 +88,13 @@ Salida de ejemplo de `scan_recon.py` (ejecución del 27/11/2026). Los valores de
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en `laboratorio/README.md`.
 
-La Figura 5 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2–7 y 247) y las lecturas FC3 unitarias se detallan en la salida de `scan_recon.py` y en los *frames* 304–369; la captura selecciona el *frame* 319, una lectura FC3 del Unit ID 1 con `Reference Number: 1`, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2–7 y 247) y las lecturas FC3 unitarias se detallan en la salida de `scan_recon.py` y en los *frames* 304–369; la captura selecciona el *frame* 319, una lectura FC3 del Unit ID 1 con `Reference Number: 1`, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
-![Figura 5 — Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)](figuras/ws_t0861_scan.png)
+![Figura 9 — Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)](figuras/ws_t0861_scan.png)
 
-La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el *frame* 398 devuelve la excepción `0x02` *Illegal Data Address* como respuesta a la lectura de `HR 32` solicitada en el *frame* 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
+La Figura 10 recoge la respuesta del PLC a la sonda fuera del bloque: el *frame* 398 devuelve la excepción `0x02` *Illegal Data Address* como respuesta a la lectura de `HR 32` solicitada en el *frame* 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
 
-![Figura 6 — Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)](figuras/ws_t0861_exception.png)
+![Figura 10 — Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)](figuras/ws_t0861_exception.png)
 
 ## 5.5. Ficha T0836 — Modify Parameter
 
@@ -111,17 +111,17 @@ La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el *frame* 
 | **Limitaciones** | El proceso es simulado y no incluye un SIS independiente ni enclavamientos de seguridad. En una instalación real, un SIS o un límite de consigna en el PLC podría reducir el impacto; esa discusión corresponde a las medidas de protección (capítulo 7). |
 | **Fuente** | MITRE ATT&CK for ICS, *T0836 Modify Parameter*, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0836/ |
 
-La Figura 7 muestra la escritura que materializa T0836: en el *frame* 284 el atacante (`172.28.0.66`) envía un `Write Single Register` (FC6) con `Reference Number: 2` y `Register Value: 95`, y el PLC lo acepta sin exigir credenciales; la respuesta del *frame* 286 repite la operación.
+La Figura 11 muestra la escritura que materializa T0836: en el *frame* 284 el atacante (`172.28.0.66`) envía un `Write Single Register` (FC6) con `Reference Number: 2` y `Register Value: 95`, y el PLC lo acepta sin exigir credenciales; la respuesta del *frame* 286 repite la operación.
 
-![Figura 7 — Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)](figuras/ws_t0836_fc6.png)
+![Figura 11 — Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)](figuras/ws_t0836_fc6.png)
 
-La Figura 8 completa la acción con el comando de marcha de la bomba: un `Write Single Coil` (FC5) sobre `Reference Number: 0` con `Data: ff00`, el valor que codifica `ON`/1 para la bobina `P-101`.
+La Figura 12 completa la acción con el comando de marcha de la bomba: un `Write Single Coil` (FC5) sobre `Reference Number: 0` con `Data: ff00`, el valor que codifica `ON`/1 para la bobina `P-101`.
 
-![Figura 8 — Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)](figuras/ws_t0855_fc5.png)
+![Figura 12 — Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)](figuras/ws_t0855_fc5.png)
 
-La Figura 9 documenta el efecto inmediato de la escritura: en el *frame* 954 la respuesta FC3 del PLC ya devuelve `HR 0 = 1050`, un nivel del 105,0 % que supera tanto la consigna del 95 % recién escrita como el 100 % del depósito, junto con `HR 2 = 95` y `HR 3 = 1450`. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
+La Figura 13 documenta el efecto inmediato de la escritura: en el *frame* 954 la respuesta FC3 del PLC ya devuelve `HR 0 = 1050`, un nivel del 105,0 % que supera tanto la consigna del 95 % recién escrita como el 100 % del depósito, junto con `HR 2 = 95` y `HR 3 = 1450`. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
 
-![Figura 9 — Nivel al 105,0 % (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)](figuras/ws_t0831_level.png)
+![Figura 13 — Nivel al 105,0 % (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)](figuras/ws_t0831_level.png)
 
 ## 5.6. Ficha T0830 — Adversary-in-the-Middle
 
@@ -150,9 +150,9 @@ La Figura 9 documenta el efecto inmediato de la escritura: en el *frame* 954 la 
 | Ocultación | T0832 | Oculta el cambio al operador | No reproducido; exigiría MITM y reescritura de respuestas FC3 |
 | Impacto | — | Desbordamiento, parada o vertido (consecuencia potencial) | Logs del PLC/HMI y estado del proceso |
 
-![Figura 10 — Cadena de ataque (fuente: elaboración propia)](figuras/fig_4_cadena_ataque.png)
+![Figura 14 — Cadena de ataque (fuente: elaboración propia)](figuras/fig_4_cadena_ataque.png)
 
-La Figura 10 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
+La Figura 14 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
 
 **Matiz terminológico.** Las fases de la tabla son una simplificación didáctica, no las tácticas oficiales de ATT&CK. T0861 pertenece a *Collection* y T0842 a *Discovery*, aunque aquí se presenten como “reconocimiento” y “recolección” en sentido amplio. En las fichas se usa siempre la táctica oficial.
 

@@ -166,7 +166,7 @@
 \newpage
 
 % --- Cuerpo -----------------------------------------------------------------
-% ===== 00_portada_resumen.tex =====
+% ==== 00_portada_resumen.tex ====
 \section{Resumen ejecutivo}\label{resumen-ejecutivo}
 
 Los protocolos industriales como Modbus/TCP se diseñaron para redes cerradas y no autentican, no cifran y no protegen la integridad de los mensajes. Este trabajo evalúa qué significa esa carencia en un proceso concreto y qué medidas la compensan.
@@ -232,9 +232,8 @@ PDU & Protocol Data Unit \\
 PCAP & Packet Capture \\
 \end{longtable}
 }
-% ===== fin 00_portada_resumen.tex =====
 
-% ===== 01_introduccion.tex =====
+% ==== 01_introduccion.tex ====
 \section{1. Introducción y objetivos}\label{introducciuxf3n-y-objetivos}
 
 \subsection{1.1. Contexto}\label{contexto}
@@ -337,9 +336,8 @@ D & Detección y protección, incidente real, introducción, resumen, conclusion
 }
 
 El trabajo se coordinó en un repositorio Git común. La correspondencia entre cada requisito del enunciado, la sección que lo cubre y su evidencia se mantiene en \texttt{TRAZABILIDAD.md}.
-% ===== fin 01_introduccion.tex =====
 
-% ===== 02_escenario.tex =====
+% ==== 02_escenario.tex ====
 \section{2. Descripción del escenario industrial (4.1 --- 15 \%)}\label{descripciuxf3n-del-escenario-industrial-4.1-15}
 
 \subsection{2.1. Proceso}\label{proceso}
@@ -529,9 +527,8 @@ El laboratorio reproduce el lazo de control y su protocolo, pero deliberadamente
 \item
   \textbf{Punto de captura privilegiado.} La captura en el PLC ve todo el tráfico por construcción, lo que facilita el análisis pero no equivale a la posición de un atacante externo (se discute en 4.3).
 \end{itemize}
-% ===== fin 02_escenario.tex =====
 
-% ===== 03_despliegue.tex =====
+% ==== 03_despliegue.tex ====
 \section{3. Despliegue del laboratorio (4.2 --- 25 \%)}\label{despliegue-del-laboratorio-4.2-25}
 
 \subsection{3.1. Herramientas y versiones}\label{herramientas-y-versiones}
@@ -739,9 +736,8 @@ El despliegue se ha repetido desde una copia limpia del repositorio: la imagen p
 \item[$\blacksquare$]
   PCAP de ejemplo incluido.
 \end{itemize}
-% ===== fin 03_despliegue.tex =====
 
-% ===== 04_trafico.tex =====
+% ==== 04_trafico.tex ====
 \section{4. Análisis del tráfico (4.2 --- 25 \%)}\label{anuxe1lisis-del-truxe1fico-4.2-25}
 
 \subsection{4.1. Método de captura}\label{muxe9todo-de-captura}
@@ -834,6 +830,14 @@ Los valores viajan en claro y sin credenciales: cualquiera que observe el frame 
 \caption{Figura 3 --- Intercambio FC3 de la operación A (pcap 01b, frames 1--2; fuente: elaboración propia).}
 \end{figure}
 
+La Figura 4 muestra el mismo intercambio en la salida de \texttt{tshark} sobre la captura \texttt{01}: la petición FC3 con \texttt{start=0} y \texttt{count=4} (frame 1) y la respuesta del PLC con los cuatro registros de retención (frame 2), sin la capa de presentación de Wireshark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/term_hmi_polling.png}
+\caption{Figura 4 --- Tráfico HMI--PLC: petición y respuesta FC3 (pcap 01, frames 1--2; salida de tshark).}
+\end{figure}
+
 \subsubsection{4.3.2. Operación B --- Cambio de consigna (FC6)}\label{operaciuxf3n-b-cambio-de-consigna-fc6}
 
 La segunda operación es la escritura legítima del HMI cuando se le habilita el modo operación (\texttt{-\/-operate}). En \texttt{01b} el HMI, desde \texttt{172.28.0.11:48330}, envía tres escrituras consecutivas: en el frame 264 un \texttt{Write Single Register} (FC6) con \texttt{HR\ 2\ =\ 60}, en el frame 268 otra FC6 con \texttt{HR\ 3\ =\ 1450} y en el frame 270 un \texttt{Write Single Coil} (FC5) con \texttt{CO\ 0\ =\ 1}. Cada petición recibe su respuesta favorable del PLC en el frame inmediatamente posterior. La consigna se reescribe con el mismo valor que ya tenía (60 \%), de modo que la escritura no altera el proceso; lo que hace es fijar el patrón de escritura legítima del HMI.
@@ -842,6 +846,14 @@ El efecto visible llega con el arranque de la bomba: a partir del frame 270 el n
 
 Esta operación es la referencia para distinguir lo legítimo de lo ilícito. El HMI escribe la consigna, la velocidad y la bomba desde la misma IP y el mismo puerto durante toda la sesión, y lo hace con las mismas funciones que usará el atacante (FC6 y FC5). A nivel de PDU no hay ninguna diferencia entre la operación B y la operación C; solo cambian el origen del tráfico, el momento y el valor escrito. En la captura \texttt{01}, sin \texttt{-\/-operate}, no aparece ninguna escritura: el HMI solo lee.
 
+La Figura 5 recoge esas tres escrituras legítimas tal como las muestra \texttt{tshark} en \texttt{01b}: la FC6 sobre \texttt{HR\ 2}, la FC6 sobre \texttt{HR\ 3} y la FC5 que arranca la bomba, cada una con su respuesta favorable.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/term_hmi_writes.png}
+\caption{Figura 5 --- Escrituras legítimas del HMI: FC6 sobre HR 2 y HR 3, y FC5 sobre CO 0 (pcap 01b, frames 264, 268 y 270; salida de tshark).}
+\end{figure}
+
 \subsubsection{4.3.3. Operación C --- Escritura no autorizada (FC6 + FC5)}\label{operaciuxf3n-c-escritura-no-autorizada-fc6-fc5}
 
 La tercera operación reproduce el mismo par de escrituras desde un cliente que no es el HMI. En \texttt{03}, el frame 284 contiene una FC6 con \texttt{HR\ 2\ =\ 95} enviada desde \texttt{172.28.0.66:54962} (MAC \texttt{9e:67:55:11:f3:28}); el PLC responde en el frame 286 repitiendo la escritura. El frame 288 envía una FC5 con \texttt{CO\ 0\ =\ 1} y el 289 es su respuesta. La única diferencia con la operación B es la IP y la MAC de origen: la PDU es idéntica, el puerto de destino vuelve a ser el 502 y el PLC no pide ninguna credencial ni comprueba que el cliente sea el HMI.
@@ -849,6 +861,24 @@ La tercera operación reproduce el mismo par de escrituras desde un cliente que 
 El efecto se observa en las lecturas posteriores. En el frame 291 el HMI, que sigue consultando cada segundo, ya recibe \texttt{HR\ 2\ =\ 95}: la consigna ha cambiado para todos los clientes, incluido el legítimo. En el frame 954 la respuesta FC3 devuelve \texttt{HR\ 0\ =\ 1050} (nivel 105,0 \%), \texttt{HR\ 2\ =\ 95} y \texttt{HR\ 3\ =\ 1450}, y en el frame 959 la lectura FC2 devuelve \texttt{LS-101\ =\ 1}, la señal de nivel alto. El depósito supera el 100 \% de su capacidad nominal en poco más de un minuto y el único aviso es un bit de entrada discreta que nadie interpreta como enclavamiento.
 
 La comparación entre las operaciones B y C resume el problema del capítulo: el protocolo no distingue al operador del intruso. El PLC acepta la escritura porque está bien formada, no porque esté autorizada. La diferencia es observable en la red (una IP nueva en el puerto 502, una escritura fuera de la ventana de operación y un valor de consigna que no procede del HMI), pero no en la PDU, y esa es la base de la detección que se plantea en el capítulo 7.
+
+La Figura 6 presenta la secuencia de ataque desde la salida de \texttt{tshark}: la FC6 con \texttt{HR\ 2\ =\ 95}, la FC5 con \texttt{CO\ 0\ =\ 1} y la lectura FC3 posterior del HMI, que ya devuelve la consigna modificada.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/term_attack.png}
+\caption{Figura 6 --- Escritura no autorizada desde 172.28.0.66: FC6 con HR 2 = 95, FC5 con CO 0 = 1 y lectura posterior (pcap 03, frames 284, 288 y 291; salida de tshark).}
+\end{figure}
+
+\subsubsection{4.3.4. Reconocimiento T0861 (conexión del atacante)}\label{reconocimiento-t0861}
+
+Antes de escribir, el atacante ejecuta \texttt{scan\_recon.py} desde \texttt{172.28.0.66}: sondea los Unit IDs 0--5 y 247, comprueba que solo responde el 1, lee una a una las direcciones HR 0--11 y fuerza una consulta a HR 32 para delimitar el mapa de registros. El PLC contesta a los Unit IDs inexistentes con la excepción \texttt{0x0B} (\emph{Gateway Target Failed to Respond}) y a la dirección fuera de bloque con \texttt{0x02} (\emph{Illegal Data Address}). La Figura 7 muestra esa secuencia en la captura \texttt{02}: el sondeo de Unit IDs, la petición a HR 32 y ambas excepciones.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figuras/term_recon.png}
+\caption{Figura 7 --- Reconocimiento T0861: sondeo de Unit IDs, petición a HR 32 y excepciones 0x0B/0x02 (pcap 02, frames 300, 302, 397 y 398; salida de tshark).}
+\end{figure}
 
 \subsection{4.4. Variables observadas}\label{variables-observadas}
 
@@ -927,9 +957,8 @@ Esa ausencia de atribución es la que hace que el análisis del tráfico sea út
 \item
   \textbf{Alcance de las pruebas.} No se probaron \emph{replay}, denegación de servicio ni interceptación; el análisis de mecanismos se apoya en lo observado en las capturas y en el comportamiento documentado del protocolo. Las técnicas no demostradas se declaran como posibles en el capítulo 5.
 \end{itemize}
-% ===== fin 04_trafico.tex =====
 
-% ===== 05_mitre.tex =====
+% ==== 05_mitre.tex ====
 \section{5. Investigación de amenazas con MITRE ATT\&CK for ICS (4.3 --- 35 \%)}\label{investigaciuxf3n-de-amenazas-con-mitre-attck-for-ics-4.3-35}
 
 Este capítulo traduce las comunicaciones del laboratorio a técnicas de MITRE ATT\&CK for ICS. No se parte del catálogo de técnicas, sino de lo que el sistema hace: quién habla con el PLC, con qué funciones Modbus, cada cuánto y con qué protección. A partir de ese comportamiento se seleccionan cuatro técnicas principales ---T0842, T0861, T0836 y T0830--- y dos de apoyo ---T0855/T1692.001 y T0831/T0832---, se documentan sus condiciones y evidencias, y se distingue de forma explícita entre vulnerabilidad observada, ataque técnicamente posible y ataque demostrado.
@@ -1030,12 +1059,12 @@ Contenido
 \end{longtable}
 }
 
-La Figura 4 muestra la respuesta FC3 del PLC en el \emph{frame} 2 de la línea base tal como la ve cualquier observador del segmento: los cuatro \emph{holding registers} que lee el HMI viajan en claro y sin autenticación, de modo que un tercero con acceso al tráfico obtiene el nivel (\texttt{HR\ 0\ =\ 0}, es decir, 0,0 \%), la temperatura (\texttt{HR\ 1\ =\ 313}, 31,3 °C), la consigna (\texttt{HR\ 2\ =\ 60}, 60 \%) y la velocidad (\texttt{HR\ 3\ =\ 1450}, 1450 rpm) sin más herramienta que un analizador de protocolos.
+La Figura 8 muestra la respuesta FC3 del PLC en el \emph{frame} 2 de la línea base tal como la ve cualquier observador del segmento: los cuatro \emph{holding registers} que lee el HMI viajan en claro y sin autenticación, de modo que un tercero con acceso al tráfico obtiene el nivel (\texttt{HR\ 0\ =\ 0}, es decir, 0,0 \%), la temperatura (\texttt{HR\ 1\ =\ 313}, 31,3 °C), la consigna (\texttt{HR\ 2\ =\ 60}, 60 \%) y la velocidad (\texttt{HR\ 3\ =\ 1450}, 1450 rpm) sin más herramienta que un analizador de protocolos.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 4 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}]{figuras/ws_t0842_baseline.png}}
-\caption{Figura 4 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 8 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}]{figuras/ws_t0842_baseline.png}}
+\caption{Figura 8 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}
 \end{figure}
 
 \subsection{5.4. Ficha T0861 --- Point \& Tag Identification}\label{ficha-t0861-point-tag-identification}
@@ -1113,20 +1142,20 @@ Interpretación
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en \texttt{laboratorio/README.md}.
 
-La Figura 5 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2--7 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2--7 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 5 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}]{figuras/ws_t0861_scan.png}}
-\caption{Figura 5 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 9 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}]{figuras/ws_t0861_scan.png}}
+\caption{Figura 9 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}
 \end{figure}
 
-La Figura 6 recoge la respuesta del PLC a la sonda fuera del bloque: el \emph{frame} 398 devuelve la excepción \texttt{0x02} \emph{Illegal Data Address} como respuesta a la lectura de \texttt{HR\ 32} solicitada en el \emph{frame} 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
+La Figura 10 recoge la respuesta del PLC a la sonda fuera del bloque: el \emph{frame} 398 devuelve la excepción \texttt{0x02} \emph{Illegal Data Address} como respuesta a la lectura de \texttt{HR\ 32} solicitada en el \emph{frame} 397, lo que confirma el límite superior del mapa de registros y cierra la identificación de los puntos válidos.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 6 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}]{figuras/ws_t0861_exception.png}}
-\caption{Figura 6 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 10 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}]{figuras/ws_t0861_exception.png}}
+\caption{Figura 10 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}
 \end{figure}
 
 \subsection{5.5. Ficha T0836 --- Modify Parameter}\label{ficha-t0836-modify-parameter}
@@ -1158,28 +1187,28 @@ Contenido
 \end{longtable}
 }
 
-La Figura 7 muestra la escritura que materializa T0836: en el \emph{frame} 284 el atacante (\texttt{172.28.0.66}) envía un \texttt{Write\ Single\ Register} (FC6) con \texttt{Reference\ Number:\ 2} y \texttt{Register\ Value:\ 95}, y el PLC lo acepta sin exigir credenciales; la respuesta del \emph{frame} 286 repite la operación.
+La Figura 11 muestra la escritura que materializa T0836: en el \emph{frame} 284 el atacante (\texttt{172.28.0.66}) envía un \texttt{Write\ Single\ Register} (FC6) con \texttt{Reference\ Number:\ 2} y \texttt{Register\ Value:\ 95}, y el PLC lo acepta sin exigir credenciales; la respuesta del \emph{frame} 286 repite la operación.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 7 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}]{figuras/ws_t0836_fc6.png}}
-\caption{Figura 7 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 11 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}]{figuras/ws_t0836_fc6.png}}
+\caption{Figura 11 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}
 \end{figure}
 
-La Figura 8 completa la acción con el comando de marcha de la bomba: un \texttt{Write\ Single\ Coil} (FC5) sobre \texttt{Reference\ Number:\ 0} con \texttt{Data:\ ff00}, el valor que codifica \texttt{ON}/1 para la bobina \texttt{P-101}.
+La Figura 12 completa la acción con el comando de marcha de la bomba: un \texttt{Write\ Single\ Coil} (FC5) sobre \texttt{Reference\ Number:\ 0} con \texttt{Data:\ ff00}, el valor que codifica \texttt{ON}/1 para la bobina \texttt{P-101}.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 8 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}]{figuras/ws_t0855_fc5.png}}
-\caption{Figura 8 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 12 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}]{figuras/ws_t0855_fc5.png}}
+\caption{Figura 12 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}
 \end{figure}
 
-La Figura 9 documenta el efecto inmediato de la escritura: en el \emph{frame} 954 la respuesta FC3 del PLC ya devuelve \texttt{HR\ 0\ =\ 1050}, un nivel del 105,0 \% que supera tanto la consigna del 95 \% recién escrita como el 100 \% del depósito, junto con \texttt{HR\ 2\ =\ 95} y \texttt{HR\ 3\ =\ 1450}. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
+La Figura 13 documenta el efecto inmediato de la escritura: en el \emph{frame} 954 la respuesta FC3 del PLC ya devuelve \texttt{HR\ 0\ =\ 1050}, un nivel del 105,0 \% que supera tanto la consigna del 95 \% recién escrita como el 100 \% del depósito, junto con \texttt{HR\ 2\ =\ 95} y \texttt{HR\ 3\ =\ 1450}. Es la evidencia de T0831 como consecuencia observable de T0836 y T0855.
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 9 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}]{figuras/ws_t0831_level.png}}
-\caption{Figura 9 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 13 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}]{figuras/ws_t0831_level.png}}
+\caption{Figura 13 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}
 \end{figure}
 
 \subsection{5.6. Ficha T0830 --- Adversary-in-the-Middle}\label{ficha-t0830-adversary-in-the-middle}
@@ -1245,11 +1274,11 @@ Impacto & --- & Desbordamiento, parada o vertido (consecuencia potencial) & Logs
 
 \begin{figure}
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 10 --- Cadena de ataque (fuente: elaboración propia)}]{figuras/fig_4_cadena_ataque.png}}
-\caption{Figura 10 --- Cadena de ataque (fuente: elaboración propia)}
+\pandocbounded{\includegraphics[keepaspectratio,alt={Figura 14 --- Cadena de ataque (fuente: elaboración propia)}]{figuras/fig_4_cadena_ataque.png}}
+\caption{Figura 14 --- Cadena de ataque (fuente: elaboración propia)}
 \end{figure}
 
-La Figura 10 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
+La Figura 14 resume la secuencia; las técnicas no son independientes: se encadenan. T0842 y T0861 reducen la incertidumbre del adversario; T0830 le permitiría sostenerse en el tiempo; T0836 y T0855 producen la acción; T0831 y T0832 describen el efecto. Esta secuencia es la que justifica que la amenaza prioritaria del bloque 4.4 sea la manipulación de la consigna y no una técnica aislada.
 
 \textbf{Matiz terminológico.} Las fases de la tabla son una simplificación didáctica, no las tácticas oficiales de ATT\&CK. T0861 pertenece a \emph{Collection} y T0842 a \emph{Discovery}, aunque aquí se presenten como ``reconocimiento'' y ``recolección'' en sentido amplio. En las fichas se usa siempre la táctica oficial.
 
@@ -1313,9 +1342,8 @@ La distinción es relevante para no atribuir al laboratorio resultados que no se
 \item
   MITRE ATT\&CK for ICS, \emph{T0831 Manipulation of Control} y \emph{T0832 Manipulation of View}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0831/ y https://attack.mitre.org/techniques/T0832/
 \end{itemize}
-% ===== fin 05_mitre.tex =====
 
-% ===== 06_impacto.tex =====
+% ==== 06_impacto.tex ====
 \section{6. Análisis del impacto sobre el proceso (4.4 --- 25 \%)}\label{anuxe1lisis-del-impacto-sobre-el-proceso-4.4-25}
 
 \subsection{6.1. Amenaza seleccionada y justificación}\label{amenaza-seleccionada-y-justificaciuxf3n}
@@ -1379,12 +1407,12 @@ Frames
 
 Los registros del PLC y del HMI durante el ataque están en \texttt{\seqsplit{evidencias/logs/plc\_ataque\_20261127.txt}} y \texttt{\seqsplit{hmi\_ataque\_20261127.txt}}.
 
-La Figura 11 muestra la secuencia completa del escenario de ataque S1.
+La Figura 15 muestra la secuencia completa del escenario de ataque S1.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{figuras/fig_11_escenario_ataque.png}
-\caption{Figura 11 --- Secuencia del escenario de ataque S1 (pcap 03; fuente: elaboración propia).}
+\caption{Figura 15 --- Secuencia del escenario de ataque S1 (pcap 03; fuente: elaboración propia).}
 \end{figure}
 
 \subsection{6.3. Condiciones necesarias}\label{condiciones-necesarias}
@@ -1487,12 +1515,12 @@ S3 & Escucha del tráfico y mapeo de variables & Confidencialidad del proceso & 
 \end{longtable}
 }
 
-La Figura 12 sitúa los escenarios S1--S3 en la matriz de riesgo.
+La Figura 16 sitúa los escenarios S1--S3 en la matriz de riesgo.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{figuras/fig_12_matriz_riesgo.png}
-\caption{Figura 12 --- Matriz de riesgo P×I con los escenarios S1--S3 (fuente: elaboración propia).}
+\caption{Figura 16 --- Matriz de riesgo P×I con los escenarios S1--S3 (fuente: elaboración propia).}
 \end{figure}
 
 \subsection{6.6. Priorización}\label{priorizaciuxf3n}
@@ -1540,9 +1568,8 @@ Con segmentación y un enclavamiento que pare la bomba por nivel alto con lógic
 \item
   \textbf{Un solo escenario desarrollado.} El análisis se centra en S1; S2 y S3 se valoran de forma comparativa pero no se desarrollan con la misma profundidad.
 \end{itemize}
-% ===== fin 06_impacto.tex =====
 
-% ===== 07_deteccion_proteccion.tex =====
+% ==== 07_deteccion_proteccion.tex ====
 \section{7. Detección y protección}\label{detecciuxf3n-y-protecciuxf3n}
 
 Los capítulos 5 y 6 muestran que el ataque prioritario (S1: escritura de la consigna y de la bomba, T0836/T0855) solo necesita dos condiciones: \textbf{alcanzar el puerto 502 del PLC} y que el PLC \textbf{no distinga a un cliente legítimo de uno no autorizado}. Este capítulo propone, para un despliegue real del escenario, medidas que eliminen o compensen esas dos condiciones, cómo detectar el ataque cuando las medidas fallen y cómo se ha validado la detección con las capturas del laboratorio.
@@ -1796,9 +1823,8 @@ Recomendaciones, por prioridad:
 \item
   \textbf{Probar periódicamente las medidas} repitiendo los ataques del laboratorio (\texttt{scan\_recon.py}, \texttt{attack\_write.py}) y comprobando que se bloquean y se detectan.
 \end{enumerate}
-% ===== fin 07_deteccion_proteccion.tex =====
 
-% ===== 08_incidente_real.tex =====
+% ==== 08_incidente_real.tex ====
 \section{8. Actividad voluntaria: incidente real --- FrostyGoop (Lviv, 2024)}\label{actividad-voluntaria-incidente-real-frostygoop-lviv-2024}
 
 \subsection{8.1. Contexto y cronología}\label{contexto-y-cronologuxeda}
@@ -1842,9 +1868,8 @@ El caso confirma lo que muestra el ataque S1 (§6.3): para causar un impacto rea
 No exponer Modbus ni los routers de gestión a Internet (M8); segmentar y filtrar el conducto hacia los controladores (M1, M2); monitorizar las escrituras Modbus (D1, D2); proteger el acceso remoto con MFA (M6).
 
 \textbf{Fuentes:} Dragos, \emph{FrostyGoop ICS Malware Intel Brief} (2024); MITRE ATT\&CK, S1165 y C0041; Palo Alto Unit 42 (2024); SANS (2024). Referencias completas en el capítulo 10 {[}12, 16--18{]}.
-% ===== fin 08_incidente_real.tex =====
 
-% ===== 09_conclusiones.tex =====
+% ==== 09_conclusiones.tex ====
 \section{9. Conclusiones}\label{conclusiones}
 
 \subsection{9.1. Qué se ha demostrado}\label{quuxe9-se-ha-demostrado}
@@ -1912,9 +1937,8 @@ El ataque no necesitó explotar ningún fallo del PLC: bastó con usar el protoc
 \item
   Analizar la denegación de servicio (T0814) y su efecto sobre la disponibilidad del lazo.
 \end{itemize}
-% ===== fin 09_conclusiones.tex =====
 
-% ===== 10_referencias.tex =====
+% ==== 10_referencias.tex ====
 \section{10. Referencias}\label{referencias}
 
 Las URL se consultaron entre el 27/11/2026 y el 01/12/2026.
@@ -1985,9 +2009,8 @@ Las URL se consultaron entre el 27/11/2026 y el 01/12/2026.
 \item
   SANS Institute (2024). Análisis de FrostyGoop y controles ICS recomendados. \url{https://www.sans.org/blog/whats-the-scoop-on-frostygoop-the-latest-ics-malware-and-ics-controls-considerations/}
 \end{enumerate}
-% ===== fin 10_referencias.tex =====
 
-% ===== 11_anexos.tex =====
+% ==== 11_anexos.tex ====
 \section{Anexos}\label{anexos}
 
 \subsection{\texorpdfstring{Anexo A --- \texttt{compose.yml}}{Anexo A --- compose.yml}}\label{anexo-a-compose.yml}
@@ -2183,7 +2206,6 @@ Controles & Medidas M1--M9, requisito FR de IEC 62443, técnicas que mitigan y f
 \end{tabular}
 \end{center}
 }
-% ===== fin 11_anexos.tex =====
 
 
 \end{document}

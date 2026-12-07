@@ -166,7 +166,7 @@
 \newpage
 
 % --- Cuerpo -----------------------------------------------------------------
-% ==== 00_portada_resumen.tex ====
+% ===== 00_portada_resumen.tex =====
 \section{Resumen ejecutivo}\label{resumen-ejecutivo}
 
 Los protocolos industriales como Modbus/TCP se diseñaron para redes cerradas y no autentican, no cifran y no protegen la integridad de los mensajes. Este trabajo evalúa qué significa esa carencia en un proceso concreto y qué medidas la compensan.
@@ -232,8 +232,9 @@ PDU & Protocol Data Unit \\
 PCAP & Packet Capture \\
 \end{longtable}
 }
+% ===== fin 00_portada_resumen.tex =====
 
-% ==== 01_introduccion.tex ====
+% ===== 01_introduccion.tex =====
 \section{1. Introducción y objetivos}\label{introducciuxf3n-y-objetivos}
 
 \subsection{1.1. Contexto}\label{contexto}
@@ -336,8 +337,9 @@ D & Detección y protección, incidente real, introducción, resumen, conclusion
 }
 
 El trabajo se coordinó en un repositorio Git común. La correspondencia entre cada requisito del enunciado, la sección que lo cubre y su evidencia se mantiene en \texttt{TRAZABILIDAD.md}.
+% ===== fin 01_introduccion.tex =====
 
-% ==== 02_escenario.tex ====
+% ===== 02_escenario.tex =====
 \section{2. Descripción del escenario industrial (4.1 --- 15 \%)}\label{descripciuxf3n-del-escenario-industrial-4.1-15}
 
 \subsection{2.1. Proceso}\label{proceso}
@@ -527,8 +529,9 @@ El laboratorio reproduce el lazo de control y su protocolo, pero deliberadamente
 \item
   \textbf{Punto de captura privilegiado.} La captura en el PLC ve todo el tráfico por construcción, lo que facilita el análisis pero no equivale a la posición de un atacante externo (se discute en 4.3).
 \end{itemize}
+% ===== fin 02_escenario.tex =====
 
-% ==== 03_despliegue.tex ====
+% ===== 03_despliegue.tex =====
 \section{3. Despliegue del laboratorio (4.2 --- 25 \%)}\label{despliegue-del-laboratorio-4.2-25}
 
 \subsection{3.1. Herramientas y versiones}\label{herramientas-y-versiones}
@@ -736,8 +739,9 @@ El despliegue se ha repetido desde una copia limpia del repositorio: la imagen p
 \item[$\blacksquare$]
   PCAP de ejemplo incluido.
 \end{itemize}
+% ===== fin 03_despliegue.tex =====
 
-% ==== 04_trafico.tex ====
+% ===== 04_trafico.tex =====
 \section{4. Análisis del tráfico (4.2 --- 25 \%)}\label{anuxe1lisis-del-truxe1fico-4.2-25}
 
 \subsection{4.1. Método de captura}\label{muxe9todo-de-captura}
@@ -957,8 +961,9 @@ Esa ausencia de atribución es la que hace que el análisis del tráfico sea út
 \item
   \textbf{Alcance de las pruebas.} No se probaron \emph{replay}, denegación de servicio ni interceptación; el análisis de mecanismos se apoya en lo observado en las capturas y en el comportamiento documentado del protocolo. Las técnicas no demostradas se declaran como posibles en el capítulo 5.
 \end{itemize}
+% ===== fin 04_trafico.tex =====
 
-% ==== 05_mitre.tex ====
+% ===== 05_mitre.tex =====
 \section{5. Investigación de amenazas con MITRE ATT\&CK for ICS (4.3 --- 35 \%)}\label{investigaciuxf3n-de-amenazas-con-mitre-attck-for-ics-4.3-35}
 
 Este capítulo traduce las comunicaciones del laboratorio a técnicas de MITRE ATT\&CK for ICS. No se parte del catálogo de técnicas, sino de lo que el sistema hace: quién habla con el PLC, con qué funciones Modbus, cada cuánto y con qué protección. A partir de ese comportamiento se seleccionan cuatro técnicas principales ---T0842, T0861, T0836 y T0830--- y dos de apoyo ---T0855/T1692.001 y T0831/T0832---, se documentan sus condiciones y evidencias, y se distingue de forma explícita entre vulnerabilidad observada, ataque técnicamente posible y ataque demostrado.
@@ -1142,7 +1147,7 @@ Interpretación
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en \texttt{laboratorio/README.md}.
 
-La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2--7 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (0--5 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
 \begin{figure}
 \centering
@@ -1342,8 +1347,9 @@ La distinción es relevante para no atribuir al laboratorio resultados que no se
 \item
   MITRE ATT\&CK for ICS, \emph{T0831 Manipulation of Control} y \emph{T0832 Manipulation of View}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0831/ y https://attack.mitre.org/techniques/T0832/
 \end{itemize}
+% ===== fin 05_mitre.tex =====
 
-% ==== 06_impacto.tex ====
+% ===== 06_impacto.tex =====
 \section{6. Análisis del impacto sobre el proceso (4.4 --- 25 \%)}\label{anuxe1lisis-del-impacto-sobre-el-proceso-4.4-25}
 
 \subsection{6.1. Amenaza seleccionada y justificación}\label{amenaza-seleccionada-y-justificaciuxf3n}
@@ -1568,8 +1574,9 @@ Con segmentación y un enclavamiento que pare la bomba por nivel alto con lógic
 \item
   \textbf{Un solo escenario desarrollado.} El análisis se centra en S1; S2 y S3 se valoran de forma comparativa pero no se desarrollan con la misma profundidad.
 \end{itemize}
+% ===== fin 06_impacto.tex =====
 
-% ==== 07_deteccion_proteccion.tex ====
+% ===== 07_deteccion_proteccion.tex =====
 \section{7. Detección y protección}\label{detecciuxf3n-y-protecciuxf3n}
 
 Los capítulos 5 y 6 muestran que el ataque prioritario (S1: escritura de la consigna y de la bomba, T0836/T0855) solo necesita dos condiciones: \textbf{alcanzar el puerto 502 del PLC} y que el PLC \textbf{no distinga a un cliente legítimo de uno no autorizado}. Este capítulo propone, para un despliegue real del escenario, medidas que eliminen o compensen esas dos condiciones, cómo detectar el ataque cuando las medidas fallen y cómo se ha validado la detección con las capturas del laboratorio.
@@ -1823,8 +1830,9 @@ Recomendaciones, por prioridad:
 \item
   \textbf{Probar periódicamente las medidas} repitiendo los ataques del laboratorio (\texttt{scan\_recon.py}, \texttt{attack\_write.py}) y comprobando que se bloquean y se detectan.
 \end{enumerate}
+% ===== fin 07_deteccion_proteccion.tex =====
 
-% ==== 08_incidente_real.tex ====
+% ===== 08_incidente_real.tex =====
 \section{8. Actividad voluntaria: incidente real --- FrostyGoop (Lviv, 2024)}\label{actividad-voluntaria-incidente-real-frostygoop-lviv-2024}
 
 \subsection{8.1. Contexto y cronología}\label{contexto-y-cronologuxeda}
@@ -1868,8 +1876,9 @@ El caso confirma lo que muestra el ataque S1 (§6.3): para causar un impacto rea
 No exponer Modbus ni los routers de gestión a Internet (M8); segmentar y filtrar el conducto hacia los controladores (M1, M2); monitorizar las escrituras Modbus (D1, D2); proteger el acceso remoto con MFA (M6).
 
 \textbf{Fuentes:} Dragos, \emph{FrostyGoop ICS Malware Intel Brief} (2024); MITRE ATT\&CK, S1165 y C0041; Palo Alto Unit 42 (2024); SANS (2024). Referencias completas en el capítulo 10 {[}12, 16--18{]}.
+% ===== fin 08_incidente_real.tex =====
 
-% ==== 09_conclusiones.tex ====
+% ===== 09_conclusiones.tex =====
 \section{9. Conclusiones}\label{conclusiones}
 
 \subsection{9.1. Qué se ha demostrado}\label{quuxe9-se-ha-demostrado}
@@ -1937,8 +1946,9 @@ El ataque no necesitó explotar ningún fallo del PLC: bastó con usar el protoc
 \item
   Analizar la denegación de servicio (T0814) y su efecto sobre la disponibilidad del lazo.
 \end{itemize}
+% ===== fin 09_conclusiones.tex =====
 
-% ==== 10_referencias.tex ====
+% ===== 10_referencias.tex =====
 \section{10. Referencias}\label{referencias}
 
 Las URL se consultaron entre el 27/11/2026 y el 01/12/2026.
@@ -2009,8 +2019,9 @@ Las URL se consultaron entre el 27/11/2026 y el 01/12/2026.
 \item
   SANS Institute (2024). Análisis de FrostyGoop y controles ICS recomendados. \url{https://www.sans.org/blog/whats-the-scoop-on-frostygoop-the-latest-ics-malware-and-ics-controls-considerations/}
 \end{enumerate}
+% ===== fin 10_referencias.tex =====
 
-% ==== 11_anexos.tex ====
+% ===== 11_anexos.tex =====
 \section{Anexos}\label{anexos}
 
 \subsection{\texorpdfstring{Anexo A --- \texttt{compose.yml}}{Anexo A --- compose.yml}}\label{anexo-a-compose.yml}
@@ -2206,6 +2217,7 @@ Controles & Medidas M1--M9, requisito FR de IEC 62443, técnicas que mitigan y f
 \end{tabular}
 \end{center}
 }
+% ===== fin 11_anexos.tex =====
 
 
 \end{document}

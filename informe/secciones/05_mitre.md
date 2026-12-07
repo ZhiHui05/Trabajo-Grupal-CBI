@@ -88,7 +88,7 @@ Salida de ejemplo de `scan_recon.py` (ejecución del 27/11/2026). Los valores de
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en `laboratorio/README.md`.
 
-La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2–7 y 247) y las lecturas FC3 unitarias se detallan en la salida de `scan_recon.py` y en los *frames* 304–369; la captura selecciona el *frame* 319, una lectura FC3 del Unit ID 1 con `Reference Number: 1`, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en `172.28.0.66` y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (0–5 y 247) y las lecturas FC3 unitarias se detallan en la salida de `scan_recon.py` y en los *frames* 304–369; la captura selecciona el *frame* 319, una lectura FC3 del Unit ID 1 con `Reference Number: 1`, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
 ![Figura 9 — Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)](figuras/ws_t0861_scan.png)
 

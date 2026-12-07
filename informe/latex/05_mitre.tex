@@ -181,7 +181,7 @@ Interpretación
 
 La tabla demuestra el resultado de T0861: con el sondeo de Unit IDs, 17 lecturas del mapa (12 HR + 2 CO + 1 DI + 2 IR) y una sonda de dirección inválida se identifica el mapa de variables sin credenciales y sin acceso al proyecto del PLC. La asignación de nombres se contrasta con el mapa documentado en \texttt{laboratorio/README.md}.
 
-La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (2--7 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
+La Figura 9 muestra el sondeo desde el atacante: el filtro aísla el tráfico originado en \texttt{172.28.0.66} y deja ver la secuencia de consultas consecutivas al PLC. El barrido de Unit IDs (0--5 y 247) y las lecturas FC3 unitarias se detallan en la salida de \texttt{scan\_recon.py} y en los \emph{frames} 304--369; la captura selecciona el \emph{frame} 319, una lectura FC3 del Unit ID 1 con \texttt{Reference\ Number:\ 1}, en contraste con el bloque de cuatro registros que consulta el HMI cada segundo.
 
 \begin{figure}
 \centering

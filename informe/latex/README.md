@@ -57,13 +57,18 @@ La salida es `informe/build/Memoria_Grupo_CBI.pdf`.
 ## Documento único para entrega
 
 `Memoria_Grupo_CBI.tex` contiene el preámbulo y los 12 capítulos en un solo
-archivo, sin `\input`. Se compila igual y produce el mismo PDF de 36 páginas:
+archivo, sin `\input`. Se compila igual y produce el mismo PDF de 50 páginas:
 
 ```powershell
 cd informe\latex
 xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
 xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
+xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
 ```
+
+La tercera pasada es necesaria para que el índice quede estable: si solo se dan
+dos, el log avisa de `Label(s) may have changed` y el TOC puede quedar una página
+desplazado.
 
 El ZIP `informe/build/Memoria_Grupo_CBI_latex.zip` incluye ese `.tex` y la
 carpeta `figuras/`, y compila sin depender de la estructura del repositorio

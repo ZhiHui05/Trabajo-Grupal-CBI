@@ -649,7 +649,11 @@ sin `\input`, y compila igual:
 cd informe\latex
 xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
 xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
+xelatex -interaction=nonstopmode Memoria_Grupo_CBI.tex
 ```
+
+La tercera pasada estabiliza el índice; con dos puede quedar desplazado y el log
+avisa de `Label(s) may have changed`.
 
 El ZIP `informe/build/Memoria_Grupo_CBI_latex.zip` incluye ese `.tex` y
 `figuras/`. **No lo genera `build.ps1`**: es un artefacto manual y opcional. Para

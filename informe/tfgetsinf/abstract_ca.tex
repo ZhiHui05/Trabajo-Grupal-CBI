@@ -1,0 +1,22 @@
+Els protocols industrials com Modbus/TCP es van dissenyar per a xarxes tancades i no autentiquen, no xifren ni protegeixen la integritat dels missatges. Aquest treball avalua què significa aquesta mancança en un procés concret i quines mesures la compensen.
+
+\textbf{Escenari.} Un PLC virtual (PyModbus) simula l'ompliment d'un dipòsit: nivell, consigna, bomba, temperatura, cabal, pressió i alarma de nivell alt. Un HMI el supervisa cada segon per Modbus/TCP (port 502). Tots dos són en una xarxa Docker aïllada (\texttt{172.28.0.0/24}), juntament amb un contenidor atacant (\texttt{172.28.0.66}) i un punt de captura.
+
+\textbf{Metodologia.} Es va desplegar el laboratori i es van fer tres captures: línia base, reconeixement i escriptura no autoritzada. El trànsit es va analitzar amb Wireshark i les debilitats es van relacionar amb MITRE ATT\&CK for ICS, distingint entre l'observat, el possible i el demostrat. Després es va analitzar l'impacte de l'amenaça prioritària, es van proposar mesures segons IEC 62443 i es van validar les regles de detecció sobre els PCAP.
+
+\textbf{Principals troballes:}
+
+\begin{itemize}
+\tightlist
+\item El trànsit Modbus/TCP viatja en clar i no identifica el client: totes les variables del procés són llegibles en la captura (T0842).
+\item Sense credencials, un client no autoritzat descobreix el Unit ID, el bloc d'adreces i el significat dels registres (T0861).
+\item Es va demostrar una escriptura no autoritzada: la consigna va passar del 60 \% al 95 \% (FC6) i la bomba es va arrencar (FC5). El nivell va arribar al 105 \%, amb desbordament en el model (T0836, T0855, T0831).
+\item L'\emph{Adversary-in-the-Middle} (T0830) és tècnicament possible, però no es va reproduir en la xarxa de Docker, i així es declara.
+\item Les regles de detecció proposades no van donar falsos positius en la línia base i van detectar l'escriptura en la primera petició, 47 s abans de l'alarma de nivell alt.
+\end{itemize}
+
+\textbf{Risc prioritari.} L'escriptura no autoritzada de la consigna i de la bomba (S1, T0836) només exigeix arribar al port 502 i que no hi haja control d'accés. Té probabilitat alta, impacte físic màxim i risc 20 de 25. L'incident FrostyGoop (Lviv, 2024) mostra el mateix patró en una instal·lació real.
+
+\textbf{Recomanacions.} (1) Segmentar la xarxa OT i no exposar mai el port 502 fora de la zona de control. (2) Filtrar el conducte HMI--PLC per client, funció, adreça i rang. (3) Posar límits de consigna al PLC i un SIS independent. (4) Monitoritzar les escriptures Modbus amb les regles validades. Amb aquestes mesures, el risc de S1 baixa de 20 a 6.
+
+\textbf{Limitacions.} El procés és simulat i no hi ha SIS real. L'atacant parteix de dins de la xarxa. Només s'ha validat la detecció, no el bloqueig, i la captura es va fer des d'un punt privilegiat (el PLC).

@@ -4,6 +4,10 @@ La **fuente canónica** del informe es `informe/latex/` y se compila con
 **XeLaTeX**. Los archivos de `secciones/*.md` se conservan como **legado**: ya
 no intervienen en el build y no deben editarse para entregar.
 
+Existe una versión adaptada a la **plantilla oficial de la ETSINF**
+(`tfgetsinf`) en `informe/tfgetsinf/`; ver `informe/tfgetsinf/README.md` y
+compilar con `informe/tfgetsinf/build.ps1`.
+
 ## Estructura
 
 | Archivo LaTeX | Contenido | Bloque del enunciado |

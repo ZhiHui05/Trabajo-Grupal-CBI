@@ -1,0 +1,154 @@
+% Memoria del trabajo de grupo CBI — plantilla tfgetsinf (ETSINF, UPV)
+% Compilar con pdflatex (tres pasadas).
+
+\documentclass[11pt,spanish]{tfgetsinf}
+
+\usepackage[utf8]{inputenc}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=cyan,
+  pdftitle={Análisis de ciberseguridad de comunicaciones industriales},
+  pdfauthor={Grupo CBI}
+}
+
+% --- Paquetes para tablas, figuras y código --------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{multirow}
+\usepackage{ragged2e}
+\usepackage{seqsplit}
+\usepackage{etoolbox}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{textcomp}
+
+\newcounter{none}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% Macro de pandoc para acotar imágenes al ancho/alto del texto.
+\newsavebox{\pandocboundedbox}
+\newcommand{\pandocbounded}[1]{%
+  \sbox{\pandocboundedbox}{#1}%
+  \ifdim\wd\pandocboundedbox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\pandocboundedbox}}%
+  \else
+    \ifdim\dimexpr\ht\pandocboundedbox+\dp\pandocboundedbox\relax>\textheight
+      \resizebox{!}{\textheight}{\usebox{\pandocboundedbox}}%
+    \else
+      \usebox{\pandocboundedbox}%
+    \fi
+  \fi
+}
+
+% --- Código con resaltado de pandoc ----------------------------------------
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+\newenvironment{Shaded}{}{}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\KeywordTok}[1]{\textbf{#1}}
+\newcommand{\DataTypeTok}[1]{#1}
+\newcommand{\DecValTok}[1]{#1}
+\newcommand{\BaseNTok}[1]{#1}
+\newcommand{\FloatTok}[1]{#1}
+\newcommand{\CharTok}[1]{#1}
+\newcommand{\StringTok}[1]{#1}
+\newcommand{\CommentTok}[1]{\textit{#1}}
+\newcommand{\OtherTok}[1]{#1}
+\newcommand{\AlertTok}[1]{\textbf{#1}}
+\newcommand{\FunctionTok}[1]{#1}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\ErrorTok}[1]{\textbf{#1}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\PreprocessorTok}[1]{#1}
+\newcommand{\AttributeTok}[1]{#1}
+\newcommand{\VariableTok}[1]{#1}
+\newcommand{\ControlFlowTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{#1}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\ConstantTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{#1}
+\newcommand{\SpecialStringTok}[1]{#1}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\DocumentationTok}[1]{#1}
+\newcommand{\AnnotationTok}[1]{#1}
+\newcommand{\CommentVarTok}[1]{#1}
+\newcommand{\InformationTok}[1]{#1}
+\newcommand{\WarningTok}[1]{#1}
+\newcommand{\VerbatimStringTok}[1]{#1}
+
+% En las tablas largas, letra algo menor y nombres de archivo partibles.
+\AtBeginEnvironment{longtable}{%
+  \footnotesize
+  \let\origtexttt\texttt
+  \renewcommand{\texttt}[1]{\origtexttt{\seqsplit{#1}}}%
+}
+
+% --- Datos del trabajo ------------------------------------------------------
+\title{Análisis de ciberseguridad de comunicaciones industriales\\[0.4em]
+       \large Escenario Modbus/TCP: control de nivel de un depósito}
+\author{Zhihui Li\\Luis Mario Laesa Sunday\\Luis Roberto Quintanilla Torrez\\Kai Aoiz Canillas}
+\tutor{José Vera Pérez}
+\curs{2026-2027}
+
+\addto\captionsspanish{%
+  \renewcommand{\tfgname}{Trabajo en grupo}%
+  \renewcommand{\authorname}{Autores}%
+  \renewcommand{\tutorname}{Profesor}%
+  \renewcommand{\titulacioname}{Ciberseguridad Industrial · GIIROB · Curso 2026/27}}
+
+\keywords
+  {Modbus/TCP, xarxes industrials, MITRE ATT\&CK for ICS, seguretat OT, detecció d'intrusions}
+  {Modbus/TCP, redes industriales, MITRE ATT\&CK for ICS, seguridad OT, detección de intrusiones}
+  {Modbus/TCP, industrial networks, MITRE ATT\&CK for ICS, OT security, intrusion detection}
+
+% La clase inserta el índice al final del resumen que considera inglés; con el
+% idioma principal español lo adelanta tras el resumen catalán. Se pospone y se
+% llama manualmente después de los tres resúmenes.
+\let\oldmakeindexes\makeindexes
+\renewcommand{\makeindexes}{}
+
+\begin{document}
+
+\begin{abstract}
+\input{abstract_ca}
+\end{abstract}
+
+\begin{abstract}[spanish]
+\input{abstract_es}
+\end{abstract}
+
+\begin{abstract}[english]
+\input{abstract_en}
+\end{abstract}
+
+\oldmakeindexes
+
+\mainmatter
+
+\input{capitulos/abreviaturas}
+
+\input{capitulos/01_introduccion}
+\input{capitulos/02_escenario}
+\input{capitulos/03_despliegue}
+\input{capitulos/04_trafico}
+\input{capitulos/05_mitre}
+\input{capitulos/06_impacto}
+\input{capitulos/07_deteccion_proteccion}
+\input{capitulos/08_incidente_real}
+\input{capitulos/09_conclusiones}
+
+\input{capitulos/10_referencias}
+
+\APPENDIX
+\input{capitulos/11_anexos}
+
+\end{document}

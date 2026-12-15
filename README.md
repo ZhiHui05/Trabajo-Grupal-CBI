@@ -79,6 +79,16 @@ sh informe/build.sh
 
 El resultado queda en `informe/build/Memoria_Grupo_CBI.pdf`. El script da dos pasadas de XeLaTeX como mínimo (tres si el log pide repetir) y falla con un mensaje claro si no encuentra el motor.
 
+### Versión con la plantilla oficial de la ETSINF (`tfgetsinf`)
+
+La memoria también está adaptada a la clase `tfgetsinf` (portada ETSINF, resúmenes en catalán/español/inglés, capítulos y apéndices). Su fuente está en `informe/tfgetsinf/` y se compila con **pdfLaTeX**:
+
+```powershell
+.\informe\tfgetsinf\build.ps1
+```
+
+Salida: `informe/build/Memoria_Grupo_CBI_tfgetsinf.pdf`. Ambas versiones comparten contenido y figuras; la de `tfgetsinf` es la que usa la plantilla oficial (ver `informe/tfgetsinf/README.md`).
+
 ## Forma de trabajar con Git
 
 - Una rama por tarea: `docs/mitre`, `docs/trafico`, `feat/scan-recon`, `fix/compose`…

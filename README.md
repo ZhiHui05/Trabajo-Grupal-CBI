@@ -81,7 +81,7 @@ El resultado queda en `informe/build/Memoria_Grupo_CBI.pdf`. El script da dos pa
 
 ### Versión con la plantilla oficial de la ETSINF (`tfgetsinf`)
 
-La memoria también está adaptada a la clase `tfgetsinf` (portada ETSINF, resúmenes en catalán/español/inglés, capítulos y apéndices). Su fuente está en `informe/tfgetsinf/` y se compila con **pdfLaTeX**:
+La memoria también está adaptada a la clase `tfgetsinf` (portada ETSINF, resumen en español, capítulos y apéndices). Su fuente está en `informe/tfgetsinf/` y se compila con **pdfLaTeX**:
 
 ```powershell
 .\informe\tfgetsinf\build.ps1

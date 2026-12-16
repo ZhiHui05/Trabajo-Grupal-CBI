@@ -106,31 +106,17 @@
   \renewcommand{\titulacioname}{Ciberseguridad Industrial · GIIROB · Curso 2026/27}}
 
 \keywords
-  {Modbus/TCP, xarxes industrials, MITRE ATT\&CK for ICS, seguretat OT, detecció d'intrusions}
+  {}
   {Modbus/TCP, redes industriales, MITRE ATT\&CK for ICS, seguridad OT, detección de intrusiones}
-  {Modbus/TCP, industrial networks, MITRE ATT\&CK for ICS, OT security, intrusion detection}
-
-% La clase inserta el índice al final del resumen que considera inglés; con el
-% idioma principal español lo adelanta tras el resumen catalán. Se pospone y se
-% llama manualmente después de los tres resúmenes.
-\let\oldmakeindexes\makeindexes
-\renewcommand{\makeindexes}{}
+  {}
 
 \begin{document}
-
-\begin{abstract}
-\input{abstract_ca}
-\end{abstract}
 
 \begin{abstract}[spanish]
 \input{abstract_es}
 \end{abstract}
 
-\begin{abstract}[english]
-\input{abstract_en}
-\end{abstract}
-
-\oldmakeindexes
+\makeindexes
 
 \mainmatter
 

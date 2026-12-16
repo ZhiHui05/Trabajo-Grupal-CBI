@@ -5,7 +5,9 @@ __pycache__/
 .env
 
 # Salida generada de la memoria (se regenera con informe/build.ps1 o build.sh)
-informe/build/
+# Los PDF de la memoria sí se versionan; el resto de auxiliares no.
+informe/build/*
+!informe/build/*.pdf
 
 # Paquete de entrega generado
 entrega/

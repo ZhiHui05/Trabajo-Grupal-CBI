@@ -1,323 +1,43 @@
-\chapter{Investigación de amenazas con MITRE ATT\&CK for ICS}\label{investigaciuxf3n-de-amenazas-con-mitre-attck-for-ics-4.3-35}
-
-Este capítulo traduce las comunicaciones del laboratorio a técnicas de MITRE ATT\&CK for ICS. Se seleccionan T0842, T0861, T0836 y T0830 como principales y T0855/T1692.001 y T0831/T0832 como apoyo, distinguiendo vulnerabilidad observada, ataque posible y ataque demostrado.
+\chapter{Investigación de amenazas con MITRE ATT\&CK for ICS}\label{investigaciuxf3n-de-amenazas-con-mitre-attck-for-ics}
 
 \section{Método de selección}\label{muxe9todo-de-selecciuxf3n}
 
-La línea base (\texttt{01\_baseline\_20261127.pcapng}) muestra un diálogo cada segundo entre HMI (\texttt{172.28.0.11}) y PLC (\texttt{172.28.0.10}) por TCP 502: HR 0--3 (FC3), IR 0--1 (FC4), DI 0 (FC2) y CO 0--1 (FC1). Sin autenticación, cifrado ni integridad, las variables viajan en claro.
+El punto de partida es el tráfico observado: el HMI lee cada segundo FC3, FC4, FC2 y FC1 del PLC y las escrituras lícitas emplean FC6 y FC5, sin autenticación, cifrado ni comprobación de integridad. A partir de ese diálogo se eligen cuatro técnicas principales ---T0842 (Discovery), T0861 (Collection), T0836 (Impair Process Control) y T0830 (Collection)--- y tres de apoyo: T0855/T1692.001, T0831 y T0832 (Impact estas dos últimas). La selección responde a qué revela la escucha, qué deduce el sondeo, qué consigue un intermediario, qué permite escribir y qué efecto produce. Se descartó T0814 (DoS) por no aportar al análisis de integridad. Cada técnica se contrastó con la página oficial de MITRE ATT\&CK for ICS (attack.mitre.org), consultada el 27/11/2026.
 
-Cinco preguntas guían la selección:
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item ¿Qué obtiene quien escucha? \textbf{T0842}.
-\item ¿Qué deduce leyendo direcciones? \textbf{T0861}.
-\item ¿Qué gana entre HMI y PLC? \textbf{T0830}.
-\item ¿Qué modifica escribiendo? \textbf{T0836}.
-\item ¿Qué efecto tiene? \textbf{T0831} y \textbf{T0832}.
-\end{enumerate}
+\section{Técnicas y evidencia}\label{tuxe9cnicas-y-evidencia}
 
-Se descartó T0814 (DoS) por no aportar al análisis de integridad. Cada técnica se contrastó con la página oficial, se asoció a función y dirección Modbus y se clasificó según §5.8. Para T0861 se desarrolló \texttt{laboratorio/scan\_recon.py}. Capturas del 27/11/2026.
+\textbf{T0842 --- Network Sniffing (Discovery).} El tráfico circula en claro, de modo que quien captura obtiene funciones, direcciones y valores de proceso. La línea base lo evidencia en los frames 1--9 y el PCAP correspondiente: ciclo HMI--PLC cada segundo, sin cifrado ni autenticación: 46 ciclos idénticos sin escrituras. La captura se tomó en el PLC, posición privilegiada que no equivale a un atacante externo.
 
-\section{Técnicas seleccionadas}\label{tuxe9cnicas-seleccionadas}
+\textbf{T0861 --- Point \& Tag Identification (Collection), demostrada parcialmente.} El script \texttt{scan\_recon.py} sondea los Unit IDs 0--5 y 247, lee HR 0--11 y comprueba el límite del mapa: HR 32 devuelve la excepción \texttt{0x02}. Con ello identifica nivel (HR 0), temperatura (HR 1), consigna (HR 2), velocidad (HR 3), la bobina de bomba (CO 0) y LS-101 (DI 0). El patrón de lecturas unitarias frente a los bloques de cuatro registros por segundo del HMI es detectable. Los nombres de tag, como LT-101 o SP-101, proceden de la documentación del laboratorio y no del protocolo; esa interpretación es la limitación que impide considerar la técnica plenamente demostrada.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1900}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-ID
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Técnica
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Táctica
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Relación con el escenario
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Nivel
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Evidencia
-\end{minipage} \\
-\midrule\noalign{}
+\textbf{T0836 --- Modify Parameter (Impair Process Control).} Desde 172.28.0.66 se escribe por FC6 la consigna HR 2 y se cambia de 60 a 95 (frame 284). Como apoyo, T0855/T1692.001 (mensaje de comando no autorizado) envía FC5 sobre CO 0 con valor 1 para arrancar la bomba (frame 288). El PLC acepta ambas órdenes sin credenciales. El efecto se observa después: nivel al 105~\% (frame 954) y LS-101=1 (frame 959). Las consecuencias potenciales son desbordamiento, vertido, cavitación o parada de bomba, con riesgo para personas y entorno; el proceso está simulado y carece de SIS.
+
+\textbf{T0830 --- Adversary-in-the-Middle (Collection).} Un ARP spoofing o un proxy entre HMI y PLC permitiría interceptar y alterar el diálogo; con ello sería posible reescribir respuestas FC3 para ocultar el llenado (T0832, manipulación de la vista). No se reprodujo en Docker porque la red aislada impide completar el envenenamiento ARP: queda como ataque técnicamente posible, no demostrado. Se esperarían ARP no solicitado o duplicado, cambio de MAC y discrepancia entre HMI y PLC.
+
+\section{Cadena de ataque y limitaciones}\label{cadena-de-ataque-y-limitaciones}
+
+{\small
+\begin{longtable}{@{}p{0.18\linewidth}p{0.17\linewidth}p{0.14\linewidth}p{0.35\linewidth}@{}}
+\toprule
+Técnica & Táctica & Nivel & Evidencia \\
+\midrule
 \endhead
-\bottomrule\noalign{}
+\bottomrule
 \endlastfoot
-T0842 & Network Sniffing & Discovery & Modbus/TCP en claro; captura en PLC y \emph{sidecar} del HMI & Demostrada & \texttt{01\_baseline\_20261127.pcapng}, frames 1--9 \\
-T0861 & Point \& Tag Identification & Collection & Sondeo de Unit IDs y lectura de HR 0--11 & Demostrada/\allowbreak parcial & \texttt{02\_reconocimiento\_20261127.pcapng}, frames 300--369 y 398; \texttt{scan\_recon.py} \\
-T0830 & Adversary-in-the-Middle & Collection & ARP spoofing o proxy TCP HMI--PLC & Posible & No se generó PCAP; ver §5.6 \\
-T0836 & Modify Parameter & Impair Process Control & Escritura FC6 de consigna (HR 2) & Demostrada & \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 284--291, 954 y 959 \\
-T0855 / T1692.001 & Unauthorized Command Message / Unauthorized Message: Command Message & Impair Process Control (y Evasion) & FC5 marcha de bomba (CO 0) & Demostrada (apoyo) & \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 288--289 \\
-T0831 & Manipulation of Control & Impact & Efecto de T0836/T0855 sobre nivel y bomba & Consecuencia & Nivel \textgreater{} 100 \% (frame 954); \texttt{LS-101\ =\ 1} (959) \\
-T0832 & Manipulation of View & Impact & Reescritura de respuestas FC3 vía MITM & Posible & No reproducida \\
+T0842 & Discovery & Demostrada & Escucha en claro; frames 1--9 y PCAP base. \\
+T0861 & Collection & Parcial & Unit IDs 0--5/247; HR 0--11; \texttt{0x02} en HR 32. \\
+T0830 / T0832 & Collection / Impact & Posible & ARP o proxy; reescritura FC3; no reproducido. \\
+T0836 / T0855 y T1692.001 & Impair Process Control / Evasion & Demostrada & FC6 HR 2 = 95 (284); FC5 CO 0 = 1 (288). \\
+T0831 & Impact & Consecuencia & Nivel 105~\% (954); LS-101 = 1 (959). \\
 \end{longtable}
 }
 
-\textbf{Nota de versión.} La técnica clásica T0855 \emph{Unauthorized Command Message} aparece como \textbf{T1692.001 --- Unauthorized Message: Command Message}, con tácticas \emph{Evasion} e \emph{Impair Process Control}; se mantiene T0855 como referencia histórica. Fuentes consultadas el 27/11/2026.
+La Figura 3 resume la secuencia T0861 $\rightarrow$ T0842 $\rightarrow$ T0830 $\rightarrow$ T0836/T0855 $\rightarrow$ T0831/T0832.
 
-\section{Ficha T0842 --- Network Sniffing}\label{ficha-t0842-network-sniffing}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Campo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Contenido
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{ID / táctica} & T0842 · Network Sniffing · Discovery \\
-\textbf{Condiciones} & Acceso a red o captura (promiscuo, SPAN/mirror o \emph{host} comprometido); tráfico sin cifrar; \texttt{tcpdump}. \\
-\textbf{Relación} & PLC (\texttt{172.28.0.10}) y HMI (\texttt{172.28.0.11}) por \texttt{eth0} en \texttt{ics\_net} con Modbus/TCP; la captura en el PLC ve todo el tráfico, el \emph{sidecar} del HMI su perspectiva. \\
-\textbf{Evidencias} & \texttt{01\_baseline\_20261127.pcapng}, frames 1--9: TCP 502, FC3/FC4/FC2/FC1 y variables en claro; 46 ciclos idénticos, sin escrituras, TLS ni autenticación. \\
-\textbf{Consecuencias} & Confidencialidad: mapa de variables, consignas y lazo. Habilita T0861, T0836 y T0830. \\
-\textbf{Demostración} & \texttt{docker\ compose\ exec\ plc\ tcpdump\ -i\ eth0\ -s\ 0\ -w\ /app/captures/01\_baseline\_20261127.pcapng\ \textquotesingle{}tcp\ port\ 502\textquotesingle{}} (45 s, 460 paquetes); filtro \texttt{modbus} en Wireshark (frames 1--9). \\
-\textbf{Limitaciones} & Captura en PLC privilegiada, no atacante externo; en \emph{bridge} Docker el \emph{unicast} no se difunde. \emph{Sniffing} externo exigiría ARP spoofing o proxy. \\
-\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0842}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0842/ \\
-\end{longtable}
-}
-
-La Figura 8 (frame 2) muestra \texttt{HR\ 0\ =\ 0} (0,0 \%), \texttt{HR\ 1\ =\ 313} (31,3 °C), \texttt{HR\ 2\ =\ 60} (60 \%) y \texttt{HR\ 3\ =\ 1450} (1450 rpm).
-
-\begin{figure}
+\begin{figure}[H]
 \centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 8 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}]{figuras/ws_t0842_baseline.png}}
-\caption*{Figura 8 --- Respuesta FC3 de la línea base con nivel, temperatura, consigna y velocidad en claro (Wireshark, pcap 01, frame 2)}
+\includegraphics[width=0.85\linewidth]{figuras/fig_4_cadena_ataque.png}
+\caption*{Figura 3 --- Cadena de ataque (fuente: elaboración propia).}
 \end{figure}
 
-\section{Ficha T0861 --- Point \& Tag Identification}\label{ficha-t0861-point-tag-identification}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Campo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Contenido
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{ID / táctica} & T0861 · Point \& Tag Identification · Collection \\
-\textbf{Condiciones} & Puerto 502 accesible; sin autenticación ni autorización por dirección; conocimiento mínimo de Modbus; observar el \emph{polling} o leer el mapa secuencialmente. \\
-\textbf{Relación} & El HMI lee HR 0--3 en bloque cada segundo; un cliente no autorizado recorre direcciones, comprueba el Unit ID y deduce: HR 0 = nivel, HR 2 = consigna (60), HR 3 = rpm (1450), CO 0 = bomba. \\
-\textbf{Evidencias} & \texttt{02\_reconocimiento\_20261127.pcapng}, frames 300--369 y 398: FC3 unitarias (\texttt{count=1}) desde \texttt{172.28.0.66} a HR 0--11; el PLC responde en Unit ID 1; los IDs 0, 2--5 y 247 devuelven \texttt{0x0B} (frames 302--315) y HR 32 da excepción \texttt{0x02}. El patrón de 12 lecturas unitarias frente a bloques de 4/s es detectable. \\
-\textbf{Consecuencias} & Mapa de variables y consignas; permite elegir la escritura de mayor efecto (T0836) sin prueba y error. \\
-\textbf{Demostración} & \texttt{scan\_recon.py\ -\/-host\ plc} con captura en el PLC: sondea Unit IDs 0--5 y 247, lee HR 0--11, CO 0--1, DI 0 e IR 0--1, fuerza la excepción y genera CSV (\texttt{-\/-raw} omite el mapa). \\
-\textbf{Limitaciones} & Nombres \texttt{LT-101}, \texttt{SP-101}, etc. proceden de \texttt{laboratorio/README.md}, no del protocolo: demostración \textbf{parcial}. El script descubre Unit ID, bloque y patrón; una inferencia ciega exigiría correlacionar valores. Bloque HR de 32 posiciones (HR 4--11 = 0; inválidas \textgreater{} 31). \\
-\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0861}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0861/ \\
-\end{longtable}
-}
-
-\subsection{Mapa de registros identificado}\label{mapa-de-registros-identificado}
-
-Salida de \texttt{scan\_recon.py} (27/11/2026); HR 32 devuelve la excepción \texttt{0x02}.
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0700}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1300}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2800}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3700}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
-FC
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Dirección
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Variable identificada
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Valor
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Interpretación
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-3 & HR 0 & \texttt{LT-101} Nivel & 161 & 16,1 \% (valor/10) \\
-3 & HR 1 & \texttt{TT-101} Temperatura & 248 & 24,8 °C (valor/10) \\
-3 & HR 2 & \texttt{SP-101} Consigna de nivel & 60 & 60 \% (sin escala) \\
-3 & HR 3 & \texttt{PV-101} Consigna de velocidad & 1450 & 1450 rpm (sin escala) \\
-1 & CO 0 & \texttt{P-101} Marcha de bomba & 0 & Bomba parada \\
-2 & DI 0 & \texttt{LS-101} Nivel alto & 0 & Nivel \textless{} 90 \% \\
-\end{longtable}
-}
-
-Con Unit IDs, 17 lecturas y una sonda inválida se identifica el mapa sin credenciales; los nombres se contrastan con \texttt{laboratorio/README.md}.
-
-La Figura 9 muestra el sondeo desde \texttt{172.28.0.66} (frame 319: FC3 del Unit ID 1, \texttt{Reference\ Number:\ 1}), frente a bloques de HMI; detalle en frames 304--369.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 9 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}]{figuras/ws_t0861_scan.png}}
-\caption*{Figura 9 --- Consultas consecutivas desde 172.28.0.66 durante el sondeo (Wireshark, pcap 02, frame 319)}
-\end{figure}
-
-La Figura 10 (frame 398) devuelve la excepción \texttt{0x02} a la lectura de \texttt{HR\ 32} del frame 397, límite del mapa.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 10 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}]{figuras/ws_t0861_exception.png}}
-\caption*{Figura 10 --- Excepción Illegal Data Address (0x02) devuelta a la lectura fuera de mapa (Wireshark, pcap 02, frame 398)}
-\end{figure}
-
-\section{Ficha T0836 --- Modify Parameter}\label{ficha-t0836-modify-parameter}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Campo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Contenido
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{ID / táctica} & T0836 · Modify Parameter · Impair Process Control \\
-\textbf{Condiciones} & Escritura en el controlador; conocer HR 2; sin autenticación ni autorización; puerto 502 accesible; que el HMI no revierta de inmediato. \\
-\textbf{Relación} & HR 2 (40003) es la consigna de nivel; \texttt{attack\_write.py} la cambia de 60 \% a 95 \% por FC6 y fuerza la bomba con FC5 sobre CO 0, pues el PLC no distingue clientes. \\
-\textbf{Evidencias} & \texttt{03\_escritura\_setpoint\_20261127.pcapng}, frames 284--291, 954 y 959: FC6 \texttt{HR2\ =\ 95} desde \texttt{172.28.0.66} (284; respuesta 286); FC5 \texttt{CO0\ =\ 1} (288; respuesta 289); FC3 posterior muestra consigna 95 (291), nivel 105,0 \% (954) y \texttt{LS-101\ =\ 1} (959). \\
-\textbf{Consecuencias} & Desbordamiento, vertido, cavitación o parada de bomba; riesgo para personas y entorno. \\
-\textbf{Demostración} & \texttt{attack\_write.py\ -\/-host\ plc\ -\/-setpoint\ 95\ -\/-pump\ on\ -\/-read} con HMI en monitor: escribe \texttt{HR2\ =\ 95} y \texttt{CO0\ =\ 1}; nivel 105,0 \% y \texttt{NivelAlto=SI}; restauración con \texttt{-\/-setpoint\ 60\ -\/-pump\ off}. \\
-\textbf{Limitaciones} & Proceso simulado sin SIS ni enclavamientos; un SIS o límite de consigna reduciría el impacto (capítulo 7). \\
-\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0836}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0836/ \\
-\end{longtable}
-}
-
-La Figura 11 (frame 284) muestra FC6 de HR 2 a 95 desde \texttt{172.28.0.66}, aceptada sin credenciales; el frame 286 la repite.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 11 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}]{figuras/ws_t0836_fc6.png}}
-\caption*{Figura 11 --- Write Single Register (FC6) sobre HR 2 con valor 95 (Wireshark, pcap 03, frame 284)}
-\end{figure}
-
-La Figura 12 completa la acción con FC5 sobre \texttt{Reference\ Number:\ 0} y \texttt{Data:\ ff00} (ON/1) para \texttt{P-101}.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 12 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}]{figuras/ws_t0855_fc5.png}}
-\caption*{Figura 12 --- Write Single Coil (FC5) sobre CO 0 con valor ON (0xFF00) (Wireshark, pcap 03, frame 288)}
-\end{figure}
-
-La Figura 13 (frame 954) devuelve \texttt{HR\ 0\ =\ 1050} (105,0 \%), por encima de la consigna 95 y del 100 \% del depósito: T0831 como consecuencia de T0836 y T0855.
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 13 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}]{figuras/ws_t0831_level.png}}
-\caption*{Figura 13 --- Nivel al 105,0 \% (HR 0 = 1050) en la respuesta FC3 tras la escritura (Wireshark, pcap 03, frame 954)}
-\end{figure}
-
-\section{Ficha T0830 --- Adversary-in-the-Middle}\label{ficha-t0830-adversary-in-the-middle}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.8000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Campo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Contenido
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{ID / táctica} & T0830 · Adversary-in-the-Middle · Collection \\
-\textbf{Condiciones} & Misma red que HMI y PLC; ARP o DNS spoofing, \emph{rogue gateway} o nodo intermedio; \texttt{ip\_forward} activo; sin cifrado ni autenticación mutua. \\
-\textbf{Relación} & HMI y PLC confían en la red; un ARP spoofing desde \texttt{172.28.0.66} permitiría interceptar el diálogo y reescribir respuestas FC3 para simular nivel normal mientras el depósito se llena (T0832). \\
-\textbf{Evidencias esperadas} & No se generó PCAP. Se esperarían ARP no solicitado o duplicado, cambio de MAC de \texttt{172.28.0.10}/\texttt{.11} y discrepancia HMI--PLC. \\
-\textbf{Consecuencias} & Manipulación de vista y control, datos falsos, pérdida de integridad y confidencialidad y retraso ante emergencias. \\
-\textbf{Demostración} & No reproducida: \texttt{arpspoof}/\texttt{bettercap} con \emph{forwarding} en \texttt{attacker} no completó por el aislamiento ARP de la \emph{bridge} de Docker Desktop. Es un \textbf{ataque técnicamente posible}, no demostrado. \\
-\textbf{Limitaciones} & Depende de la virtualización; trabajo futuro en VMs o \emph{switch} con SPAN. \\
-\textbf{Fuente} & MITRE ATT\&CK for ICS, \emph{T0830}, consultado el 27/11/2026, https://attack.mitre.org/techniques/T0830/ \\
-\end{longtable}
-}
-
-\section{Cadena de ataque}\label{cadena-de-ataque}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Fase
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Técnica
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Acción
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Evidencia
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Reconocimiento & T0861 & Sondear Unit IDs y leer HR 0--11 & \texttt{02\_reconocimiento}, frames 300--369 y 398 \\
-Recolección & T0842 & Capturar el diálogo HMI--PLC en claro & \texttt{01\_baseline}, frames 1--9 \\
-Posicionamiento & T0830 & ARP spoofing o proxy HMI--PLC & No reproducido; posible \\
-Acción & T0836 / T0855 & Escribir consigna (FC6) y arrancar bomba (FC5) & \texttt{03\_escritura\_setpoint}, frames 284--291 \\
-Efecto control & T0831 & Cambia el proceso & Nivel 105 \% (954), \texttt{LS-101\ =\ 1} (959), \texttt{NivelAlto=SI} \\
-Ocultación & T0832 & Oculta el cambio al operador & No reproducido; exigiría MITM y reescritura FC3 \\
-Impacto & --- & Desbordamiento, parada o vertido & Logs PLC/HMI y estado del proceso \\
-\end{longtable}
-}
-
-\begin{figure}
-\centering
-\pandocbounded{\includegraphics[keepaspectratio,width=0.85\linewidth,alt={Figura 14 --- Cadena de ataque (fuente: elaboración propia)}]{figuras/fig_4_cadena_ataque.png}}
-\caption*{Figura 14 --- Cadena de ataque (fuente: elaboración propia)}
-\end{figure}
-
-La Figura 14 resume la secuencia: T0842 y T0861 reducen la incertidumbre; T0830 permitiría sostenerse; T0836/T0855 ejecutan la acción; T0831/T0832 describen el efecto. La amenaza prioritaria del bloque 4.4 es la manipulación de la consigna.
-
-\textbf{Matiz terminológico.} Las fases son una simplificación didáctica: T0861 es \emph{Collection} y T0842 \emph{Discovery}; en las fichas se usa la táctica oficial.
-
-\section{Vulnerabilidad observada, ataque posible y ataque demostrado}\label{vulnerabilidad-observada-ataque-posible-y-ataque-demostrado}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Nivel
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Ejemplo en este trabajo
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Cómo se justifica
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\textbf{Vulnerabilidad observada} & Modbus/TCP no autentica ni cifra; el 502 es accesible desde \texttt{172.28.0.66} y el PLC acepta lecturas y escrituras de cualquier cliente & PDUs sin credenciales y valores en claro (\texttt{01\_baseline}); lecturas desde \texttt{.66} (\texttt{02\_reconocimiento}) y escrituras FC6/FC5 aceptadas (\texttt{03\_escritura\_setpoint}) \\
-\textbf{Ataque técnicamente posible} & MITM con ARP spoofing para modificar respuestas FC3; \emph{replay}; DoS con flood al 502 & Protocolo, arquitectura plana y herramientas conocidas; no reproducido en Docker, con condiciones y evidencias esperadas \\
-\textbf{Ataque demostrado} & FC6 de consigna 60 \% a 95 \% y FC5 de bomba desde \texttt{172.28.0.66}, con nivel \textgreater{} 100 \% & \texttt{03\_escritura\_setpoint}, frames 284--291, 954 y 959; PLC responde favorablemente; cambio en el HMI y \texttt{NivelAlto=SI} \\
-\end{longtable}
-}
-
-La distinción evita atribuir resultados no obtenidos: T0842, T0836 y T0855 con captura; T0861 parcialmente; T0831 como consecuencia observada; T0830 y T0832 posibles.
+\textbf{Limitaciones.} T0842, T0836 y T0855 cuentan con captura; T0861 es parcial; T0831 es consecuencia observada; T0830 y T0832 son posibles. T0830 no se reprodujo; la captura fue privilegiada en el PLC; el proceso es simulado; T0861 solo se demostró parcialmente; se cita la versión de ATT\&CK consultada el 27/11/2026; y se mantiene T0855 como referencia histórica, equivalente a T1692.001.

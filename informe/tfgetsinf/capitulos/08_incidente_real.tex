@@ -1,19 +1,9 @@
 \chapter{Actividad voluntaria: incidente real --- FrostyGoop (Lviv, 2024)}\label{actividad-voluntaria-incidente-real-frostygoop-lviv-2024}
 
-\section{Contexto y cronología}\label{contexto-y-cronologuxeda}
+El 22--23 de enero de 2024, un ciberataque dejó sin calefacción a más de 600 edificios de Lvivteploenergo, la empresa municipal de calefacción de Lviv (Ucrania), durante casi 48 horas con temperaturas bajo cero. El atacante aprovechó un router expuesto a Internet y una red interna sin segmentar; con FrostyGoop, un ejecutable en Go para Windows, escribió \emph{holding registers} Modbus/TCP (T0836) a partir de un fichero JSON. Los controladores ENCO devolvieron medidas erróneas y funcionaron mal, según Dragos.
 
-Lvivteploenergo, empresa municipal de calefacción urbana de Lviv (Ucrania), da servicio a más de 600 edificios. Sus sistemas sufrieron un ciberataque el \textbf{22--23 de enero de 2024}. Dragos encontró el malware, llamado FrostyGoop, en abril y publicó su análisis en julio. Es el incidente documentado más cercano a este trabajo: \textbf{mismo protocolo (Modbus/TCP, puerto 502) y misma técnica (T0836)}.
+El caso se parece al laboratorio en la técnica y en el contexto: una red plana, sin autenticación, donde basta alcanzar el puerto 502 para modificar el proceso. La diferencia es que en Lviv hubo acceso remoto real y persistencia, mientras que el laboratorio parte de un atacante ya situado en la red.
 
-\section{Vector, acción y consecuencias}\label{vector-acciuxf3n-y-consecuencias}
+Las lecciones coinciden con las medidas propuestas: segmentar y filtrar la red (M1, M2), no exponer Modbus ni los routers de gestión (M8), proteger el acceso remoto con MFA (M6) y monitorizar las escrituras para detectar el ataque (D1, D2).
 
-El atacante entró probablemente por un \textbf{router expuesto a Internet} y abrió túneles L2TP; la red \textbf{no estaba segmentada}. FrostyGoop, un ejecutable en Go para Windows, \textbf{lee y escribe \emph{holding registers}} con las direcciones y valores de un fichero JSON. Los controladores ENCO dieron medidas erróneas y funcionaron mal; además, se rebajó el firmware de algunos equipos. Resultado: más de 600 edificios \textbf{casi 48 horas sin calefacción} con temperaturas bajo cero, sin daños físicos documentados.
-
-\section{Relación con el escenario}\label{relaciuxf3n-con-el-escenario}
-
-Como en el laboratorio, la acción fue una escritura de \emph{holding registers} (T0836) sobre una red plana sin autenticación. La diferencia es que aquí hubo acceso remoto real y persistencia, no un atacante ya dentro. El caso confirma el escenario S1: basta alcanzar el puerto 502 sin control de acceso, sin explotar ningún fallo del equipo. Los detalles sobre ENCO proceden de Dragos y han sido discutidos por otros analistas, por lo que se presentan como atribuidos a esa fuente.
-
-\section{Lecciones}\label{lecciones}
-
-No exponer Modbus ni los routers de gestión a Internet (M8); segmentar y filtrar el conducto (M1, M2); monitorizar escrituras (D1, D2); proteger el acceso remoto con MFA (M6).
-
-\textbf{Fuentes:} Dragos (2024); MITRE S1165/C0041; Unit 42 (2024); SANS (2024).
+\textbf{Fuentes:} Dragos (2024); MITRE ATT\&CK for ICS (S1165, C0041); Unit 42 (2024); SANS (2024).

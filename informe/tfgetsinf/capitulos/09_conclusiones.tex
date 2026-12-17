@@ -1,25 +1,9 @@
 \chapter{Conclusiones}\label{conclusiones}
 
-\section{Qué se ha demostrado}\label{quuxe9-se-ha-demostrado}
+El laboratorio demuestra que Modbus/TCP viaja en claro y que cualquier equipo con acceso al puerto 502 puede descubrir el proceso y modificarlo sin credenciales: se identificó el mapa de registros y se cambiaron la consigna y el estado de la bomba. La escritura no autorizada (S1) resultó la amenaza prioritaria, con un riesgo de 20/25, y las reglas de detección avisaron 47~s antes de la alarma, sin falsos positivos.
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Modbus/TCP no protege la comunicación.} La línea base muestra los valores del HMI en claro, sin autenticación, cifrado ni integridad.
-\item
-  \textbf{Cualquier equipo con acceso al puerto 502 puede descubrir y cambiar el proceso.} Sin credenciales, \texttt{scan\_recon.py} identificó el Unit ID y el mapa de registros (T0861); desde \texttt{172.28.0.66} se subió la consigna del 60 \% al 95 \% (FC6) y se arrancó la bomba (FC5), hasta llegar al 105 \% (T0836, T0855, T0831).
-\item
-  \textbf{S1 (escritura no autorizada) es la amenaza prioritaria:} único efecto físico demostrado, probabilidad alta e impacto máximo (R = 20/25). Las reglas de detección no dieron falsos positivos y avisaron 47 s antes de la alarma.
-\end{itemize}
+No se pudieron reproducir T0830 ni T0832, la eficacia de las medidas de protección no se validó y el impacto se observó sobre un modelo simulado del depósito.
 
-\section{Qué no se ha podido demostrar}\label{quuxe9-no-se-ha-podido-demostrar}
+Las medidas prioritarias son segmentar la red OT y no exponer el puerto 502; filtrar el conducto HMI--PLC por cliente, función, dirección y rango; añadir límites y un SIS independiente en el PLC; monitorizar las escrituras y proteger el acceso remoto con MFA.
 
-T0830 y T0832 no se reprodujeron (ARP aislado en Docker); la eficacia de las medidas de protección no se validó y el impacto se observa sobre un modelo simulado.
-
-\section{Medidas prioritarias}\label{medidas-prioritarias}
-
-Segmentar la red OT y no exponer el 502; filtrar el conducto HMI--PLC por cliente, función, dirección y rango; poner límites y un SIS independiente en el PLC; monitorizar las escrituras; proteger el acceso remoto con MFA.
-
-\section{Lección principal}\label{lecciuxf3n-principal}
-
-El ataque no explotó ningún fallo del PLC: usó el protocolo tal como está diseñado. En Modbus/TCP, \textbf{estar en la red equivale a tener permiso para mandar}; la seguridad debe venir de la segmentación, el filtrado, los límites en el controlador, un SIS independiente y la monitorización.
+La lección principal es que el ataque no explotó ningún fallo del PLC, sino el diseño del protocolo: en Modbus/TCP, estar en la red equivale a tener permiso para mandar. La seguridad debe apoyarse en la segmentación, el filtrado, los límites en el controlador, un SIS independiente y la monitorización.

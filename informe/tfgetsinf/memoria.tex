@@ -1,7 +1,7 @@
 % Memoria del trabajo de grupo CBI — plantilla tfgetsinf (ETSINF, UPV)
 % Compilar con pdflatex (tres pasadas).
 
-\documentclass[11pt,spanish,openany]{tfgetsinf}
+\documentclass[11pt,spanish,oneside,openany]{tfgetsinf}
 
 \usepackage[utf8]{inputenc}
 
@@ -112,6 +112,8 @@
 
 \begin{document}
 
+\setcounter{tocdepth}{0}
+
 \begin{abstract}[spanish]
 \input{abstract_es}
 \end{abstract}
@@ -119,8 +121,6 @@
 \makeindexes
 
 \mainmatter
-
-\input{capitulos/abreviaturas}
 
 \input{capitulos/01_introduccion}
 \input{capitulos/02_escenario}

@@ -1,99 +1,17 @@
 \chapter{Descripción del escenario industrial}\label{descripciuxf3n-del-escenario-industrial-4.1-15}
 
-\section{Proceso}\label{proceso}
+El laboratorio simula el llenado de un depósito. Un PLC virtual en Python con PyModbus mantiene el nivel cerca de la consigna SP-101 (60\,\% por defecto), gobierna la bomba P-101 y activa la alarma de nivel alto LS-101 al alcanzar el 90\,\%. El HMI lee el estado cada 1~s y, en modo de operación, arranca o para la bomba según la consigna.
 
-El laboratorio reproduce el \textbf{lazo de llenado de un depósito}. La bomba \texttt{P-101} impulsa líquido hacia el depósito; el transmisor \texttt{LT-101} mide el nivel y el control lo mantiene en la \textbf{consigna} \texttt{SP-101} (60 \% por defecto). \texttt{TT-101}, \texttt{FT-101} y \texttt{PT-101} completan la instrumentación, y el interruptor \texttt{LS-101} es la alarma de nivel alto (90 \%).
+El PLC, el HMI, el atacante y la captura de tráfico comparten la red Docker aislada 172.28.0.0/24: el PLC escucha en 172.28.0.10:502, el HMI en 172.28.0.11 y el atacante en 172.28.0.66. La captura se realiza con tcpdump y los PCAP se analizan en Wireshark.
 
-El PLC simula la física: con la bomba a 1450 rpm el nivel sube unos 0,8 puntos porcentuales por segundo y el caudal es de 60 L/min; parada, el nivel baja 0,05 \%/s y caudal y presión caen a cero. El modelo permite superar el 100 \% para representar el \textbf{desbordamiento}. El HMI lee cada segundo y, en modo de operación, arranca la bomba si el nivel baja de la consigna y la para si sube. Esa separación ---el PLC simula y publica; el HMI supervisa y manda--- es la que se analiza en ciberseguridad.
+Modbus/TCP funciona sobre el puerto TCP 502 con el modelo cliente/servidor y las funciones FC1--FC6, que permiten leer y escribir coils, entradas discretas y registros. El protocolo no incorpora autenticación, autorización ni cifrado: los mensajes viajan en texto claro y el PLC atiende por igual al HMI y al atacante.
 
-\section{Actores y funciones}\label{actores-y-funciones}
+Las variables clave son HR0--HR3 (nivel, temperatura, consigna y velocidad de la bomba), el coil CO0 (marcha/paro de P-101) y la entrada discreta DI0 (alarma LS-101). El HMI lee cada segundo HR0--HR3 mediante FC3, además de DI0 y CO0; las escrituras, con FC6 sobre HR2 o HR3 y FC5 sobre CO0, modifican consigna, velocidad o bomba y pueden forzar el llenado.
 
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}p{1.9cm}p{2.8cm}p{6.4cm}p{2.0cm}@{}}
-\toprule\noalign{}
-Actor & Implementación & Función & Dirección \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-PLC virtual & Python + PyModbus 3.7.4 (\texttt{plc\_server.py}) & Servidor Modbus/TCP: simula el proceso, publica las variables y acepta lecturas/escrituras & 172.28.0.10:502 \\
-HMI/SCADA & Python + PyModbus (\texttt{hmi\_client.py}) & Cliente Modbus: supervisa cada 1 s y, con \texttt{-\/-operate}, controla consigna y bomba & 172.28.0.11 \\
-Captura & tcpdump (\texttt{capture} o en el PLC) & Registra el tráfico Modbus para Wireshark & \emph{namespace} del HMI \\
-Atacante & Python + PyModbus (\texttt{attack\_write.py}, \texttt{scan\_recon.py}) & Cliente no autorizado: sondea, lee y escribe registros & 172.28.0.66 \\
-\end{longtable}
-}
-
-Los cuatro actores comparten la red Docker aislada \texttt{ics\_net} (172.28.0.0/24) con IP fijas para hacer reproducibles el informe y las capturas.
-
-\section{Protocolo de comunicación}\label{protocolo-de-comunicaciuxf3n}
-
-El escenario usa \textbf{Modbus/TCP}, cliente/servidor (\emph{maestro/esclavo}) sobre el \textbf{puerto TCP 502}: el cliente (HMI o atacante) envía peticiones y el servidor (PLC) responde. Cada mensaje consta de:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Cabecera MBAP} (7 bytes): transacción, protocolo (0), longitud y \textbf{Unit ID} (1 en el laboratorio).
-\item
-  \textbf{PDU}: \textbf{código de función} (FC) y datos; valores en \textbf{big-endian}.
-\end{itemize}
-
-Se usan FC1--FC6 (lectura y escritura de \emph{coils}, entradas discretas y registros). Una petición inválida devuelve una \textbf{respuesta de excepción} (p.~ej. \texttt{0x02}, \emph{Illegal Data Address}).
-
-Lo decisivo es que \textbf{Modbus/TCP no incorpora autenticación, autorización ni cifrado}: sin usuario ni contraseña, el PLC no distingue clientes y todo viaja en texto claro. Cualquier host con acceso al puerto 502 puede leer y escribir cualquier registro; es el origen de las debilidades de 4.3 y 4.4.
-
-\section{Variables de proceso}\label{variables-de-proceso}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}p{1.8cm}p{1.2cm}p{2.5cm}p{0.9cm}p{1.1cm}p{4.8cm}@{}}
-\toprule\noalign{}
-Variable & Tag & Dirección & FC & Escala & Significado y consecuencia \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Nivel & LT-101 & HR 0 (40001) & 3 & /10 \% & Falsearlo ocultaría un llenado peligroso \\
-Consigna & SP-101 & HR 2 (40003) & 3/6 & \% & Nivel objetivo; subirla fuerza el llenado (T0836) \\
-Velocidad & PV-101 & HR 3 (40004) & 3/6 & rpm & Subirla acelera el llenado \\
-Bomba & P-101 & CO 0 (00001) & 1/5 & 0/1 & Forzarla a 1 arranca el llenado \\
-Nivel alto & LS-101 & DI 0 (10001) & 2 & 0/1 & Alarma $\geq$ 90 \%; solo lectura \\
-\end{longtable}
-}
-
-\texttt{TT-101} (HR 1, 40002), \texttt{FT-101} (IR 0, 30001) y \texttt{PT-101} (IR 1, 30002) son medidas de solo lectura. Los HR y CO son escribibles; el mayor impacto está en consigna (HR 2), velocidad (HR 3) y bomba (CO 0).
-
-\section{Operaciones}\label{operaciones}
-
-{\def\LTcaptype{none} % do not increment counter
-\begin{longtable}[]{@{}p{4.0cm}p{2.0cm}p{1.0cm}p{1.8cm}p{3.9cm}@{}}
-\toprule\noalign{}
-Operación & Origen $\rightarrow$ Destino & FC & Frecuencia & Descripción \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Lectura HR 0--3 (nivel, temp., consigna, velocidad) & HMI $\rightarrow$ PLC & 3 & 1 s & Bloque \texttt{start=0}, \texttt{count=4} \\
-Lectura IR 0--1, DI 0 y CO 0--1 & HMI $\rightarrow$ PLC & 4/2/1 & 1 s & Caudal, presión, nivel alto y bomba \\
-Cambio de consigna & HMI $\rightarrow$ PLC & 6 & Manual / operación & Escribe HR 2 \\
-Marcha o paro de la bomba & HMI $\rightarrow$ PLC & 5 & Según el nivel & Escribe CO 0 \\
-\end{longtable}
-}
-
-La línea base (\texttt{01\_baseline\_20261127.pcapng}) repite el ciclo FC3, FC4, FC2 y FC1 cada segundo; FC6 y FC5 aparecen al operar o al escribir un cliente.
-
-\section{Arquitectura y comunicaciones}\label{arquitectura-y-comunicaciones}
-
-La red \texttt{ics\_net} es una red \emph{bridge} de Docker (172.28.0.0/24). El PLC escucha en 172.28.0.10:502; el HMI (172.28.0.11) y el atacante (172.28.0.66) son clientes. El puerto 502 \textbf{no se publica} en el anfitrión, de modo que el PLC no queda expuesto fuera de su zona.
-
-La Figura 1 resume la arquitectura. El flujo normal es el bucle HMI$\rightarrow$PLC cada segundo; el anómalo es el del atacante, que sin control de acceso llega al puerto 502 con las mismas funciones que el HMI.
+La Figura 1 resume la arquitectura. Este patrón es habitual en plantas de bombeo y depósitos, donde suelen existir un historian, una red OT segmentada y un SIS independiente; aquí se omiten para evidenciar las debilidades. El escenario es una simulación con red plana y aislada, sin SIS ni requisitos de tiempo real.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\linewidth]{figuras/fig_1_arquitectura.png}
+\includegraphics[width=0.80\linewidth]{figuras/fig_1_arquitectura.png}
 \caption*{Figura 1 --- Arquitectura del laboratorio (fuente: elaboración propia).}
 \end{figure}
-
-\section{Uso industrial, supuestos y limitaciones}\label{uso-en-una-planta-industrial-real}\label{supuestos-y-limitaciones-del-escenario}
-
-El patrón aparece en \textbf{bombeo de agua potable o residual, depósitos de proceso y sistemas de trasiego}. En una planta real habría un \textbf{historian}, una \textbf{red OT segmentada} en zonas y conductos (IEC 62443), \textbf{acceso remoto} (VPN) y un \textbf{SIS} independiente que pararía la bomba ante un nivel crítico; el laboratorio los omite para mostrar las debilidades y justificar el capítulo 7.
-
-Supuestos: simulación sencilla (\texttt{process\_model.py}), sin SIS, red plana y aislada, sin tiempo real (sondeo de 1 s) y captura privilegiada en el PLC que ve todo el tráfico (se discute en 4.3).
